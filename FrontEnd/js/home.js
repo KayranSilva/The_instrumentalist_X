@@ -395,6 +395,11 @@
             external.hidden = !usable;
             external.href = usable ? lesson.media_url : "#";
         }
+        const practice = $("practiceLink");
+        if (practice) {
+            practice.hidden = !lesson.has_exercise;
+            practice.href = `practice.html?id=${encodeURIComponent(lesson.id)}`;
+        }
         updateCompleteButton(lesson);
         openOverlay("playerOverlay");
     }
@@ -472,7 +477,7 @@
                 AppSession.saveUser(Object.assign(Object.assign({}, user), { email: data.user.email, name: data.user.name, role: data.user.role }));
             if (firstLoad) {
                 firstLoad = false;
-                if (data.user.role === "student" && !data.user.primary_instrument)
+                if (!data.user.primary_instrument)
                     openInstrumentDialog(true);
             }
         }

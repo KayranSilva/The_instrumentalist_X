@@ -13,6 +13,7 @@
     media_kind: string;
     media_url: string;
     completed: boolean;
+    has_exercise?: boolean;
   };
   type LessonGroup = { instrument_slug: string; instrument_name: string; is_primary: boolean; lessons: LessonItem[] };
   type InstrumentItem = { name: string; slug: string; is_primary: boolean; content_count: number };
@@ -283,7 +284,7 @@
 
     setText("levelNumber", String(journey.level));
     setText("levelTitle", levelTitle(journey.level));
-    setText("levelMessage", `Faltam ${missing} XP para o nível ${journey.level + 1}. Cada conteúdo concluído vale 20 XP.`);
+    setText("levelMessage", `Faltam ${missing} XP para o nível ${journey.level + 1}. Conteúdo concluído: +20 XP; prática válida: +5 XP e até +3 XP de bônus.`);
     setText("levelLabel", `${journey.xp_in_level} / ${journey.xp_per_level} XP · ${journey.xp_total.toLocaleString("pt-BR")} XP no total`);
     $("levelRing")?.style.setProperty("--ring", String(percent));
     const bar = $("levelProgress");
@@ -298,8 +299,8 @@
     setText("streakNote", journey.streak
       ? practicedToday
         ? `Você está há ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos praticando. Continue amanhã!`
-        : `Conclua uma aula hoje para manter seus ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos.`
-      : "Conclua uma aula hoje para começar sua sequência.");
+        : `Conclua uma aula ou prática válida hoje para manter seus ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos.`
+      : "Conclua uma aula ou prática válida hoje para começar sua sequência.");
 
     const badges = $("badgesGrid");
     if (badges) {
@@ -319,7 +320,7 @@
           + `<span class="avatar avatar--sm" aria-hidden="true">${esc(AppSession.initial(entry.name))}</span>`
           + `<span class="lb-name">${esc(entry.name)}${entry.is_you ? " (você)" : ""}</span>`
           + `<span class="lb-xp">${entry.xp.toLocaleString("pt-BR")} XP</span></li>`).join("")
-        : '<li class="leaderboard-empty">Conclua aulas para aparecer no ranking.</li>';
+        : '<li class="leaderboard-empty">Conclua aulas ou práticas para aparecer no ranking.</li>';
     }
   }
 
@@ -422,6 +423,11 @@
       external.hidden = !usable;
       external.href = usable ? lesson.media_url : "#";
     }
+    const practice = $<HTMLAnchorElement>("practiceLink");
+    if (practice) {
+      practice.hidden = !lesson.has_exercise;
+      practice.href = `practice.html?id=${encodeURIComponent(lesson.id)}`;
+    }
     updateCompleteButton(lesson);
     openOverlay("playerOverlay");
   }
@@ -491,7 +497,7 @@
       if (user) AppSession.saveUser({ ...user, email: data.user.email, name: data.user.name, role: data.user.role });
       if (firstLoad) {
         firstLoad = false;
-        if (data.user.role === "student" && !data.user.primary_instrument) openInstrumentDialog(true);
+        if (!data.user.primary_instrument) openInstrumentDialog(true);
       }
     } catch (error) {
       if (error instanceof AppApiError && error.status === 401) return;

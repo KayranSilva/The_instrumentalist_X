@@ -13,8 +13,10 @@ from urllib.request import Request, urlopen
 
 import supabase_client
 from content import MAX_UPLOAD_MB, create_content, delete_content, is_uuid, list_content, list_teachers, update_content
+from exercise import delete_exercise, get_exercise, record_practice, save_exercise
 from homepage import complete_content, get_homepage_data
 import community as community_api
+import plans as plans_api
 from supabase_client import SupabaseError, bearer_token_from_header, translate_message
 
 SUPABASE_URL = supabase_client.SUPABASE_URL
@@ -346,7 +348,7 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
     }
     # Folga para os campos de texto do formulário além do arquivo em si.
     MAX_BODY_SIZE = (MAX_UPLOAD_MB + 1) * 1024 * 1024
-    ALLOWED_METHODS = "GET, POST, PATCH, DELETE, OPTIONS"
+    ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
 
     # ---------- utilitários ----------
 
@@ -560,11 +562,24 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             self._send_json(*community_api.user_profile(token, profile_id))
             return
 
+        if route.startswith("/content/") and route.endswith("/exercise"):
+            token = self._require_token()
+            if not token:
+                return
+            self._send_json(*get_exercise(token, route[len("/content/"):-len("/exercise")]))
+            return
+
         authenticated_routes = {
             "/me": current_user,
             "/admin/content": list_content,
             "/admin/teachers": list_teachers,
             "/admin/users": admin_list_users,
+            "/admin/plans": plans_api.admin_list_plans,
+            "/admin/subscriptions": plans_api.admin_list_subscriptions,
+            "/admin/payments": plans_api.admin_list_payments,
+            "/plans": plans_api.list_active_plans,
+            "/my/subscriptions": plans_api.my_subscriptions,
+            "/my/payments": plans_api.my_payments,
         }
         if route in authenticated_routes:
             token = self._require_token()
@@ -633,6 +648,9 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             status = 200 if response.get("success") else int(response.pop("status", 500) or 500)
         elif route == "/profile/instrument":
             response, status = set_primary_instrument(token, payload.get("instrument_slug", ""))
+        elif route.startswith("/content/") and route.endswith("/practice"):
+            content_id = route[len("/content/"):-len("/practice")]
+            response, status = record_practice(token, content_id, payload)
         elif route.startswith("/content/") and route.endswith("/complete"):
             content_id = route[len("/content/"):-len("/complete")]
             if not is_uuid(content_id):
@@ -642,6 +660,12 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
                 status = 200 if response.get("success") else int(response.pop("status", 500) or 500)
         elif route == "/admin/content":
             response, status = create_content(token, payload, upload)
+        elif route == "/admin/plans":
+            response, status = plans_api.create_plan(token, payload)
+        elif route == "/plans/purchase":
+            response, status = plans_api.purchase_plan(token, payload)
+        elif route == "/my/subscriptions/cancel":
+            response, status = plans_api.cancel_my_subscription(token, payload)
         elif route.startswith("/admin/users/") and route.endswith("/role"):
             user_id = route[len("/admin/users/"):-len("/role")]
             response, status = admin_set_role(token, user_id, str(payload.get("role", "")))
@@ -650,8 +674,36 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
 
         self._send_json(response, status)
 
+    def do_PUT(self):
+        route = self._route()
+        prefix, suffix = "/admin/content/", "/exercise"
+        if not (route.startswith(prefix) and route.endswith(suffix)):
+            self._send_json({"success": False, "message": "Rota não encontrada."}, 404)
+            return
+        token = self._require_token()
+        if not token:
+            return
+        parsed = self._parse_body()
+        if parsed is None:
+            return
+        payload, upload = parsed
+        self._send_json(*save_exercise(token, route[len(prefix):-len(suffix)], payload, upload))
+
     def do_PATCH(self):
         route = self._route()
+
+        plans_prefix = "/admin/plans/"
+        if route.startswith(plans_prefix):
+            token = self._require_token()
+            if not token:
+                return
+            parsed = self._parse_body()
+            if parsed is None:
+                return
+            payload, _ = parsed
+            self._send_json(*plans_api.update_plan(token, route[len(plans_prefix):], payload))
+            return
+
         prefix = "/admin/content/"
 
         if not route.startswith(prefix):
@@ -691,6 +743,9 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             return
         token = self._require_token()
         if not token:
+            return
+        if route.endswith("/exercise"):
+            self._send_json(*delete_exercise(token, route[len(prefix):-len("/exercise")]))
             return
         self._send_json(*delete_content(token, route[len(prefix):]))
 
