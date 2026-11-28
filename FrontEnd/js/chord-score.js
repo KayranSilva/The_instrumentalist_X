@@ -86,3 +86,161 @@ function scoreChordSequence(expected, segments) {
     }
     return { total, correct, correctPercent, extras, results, problems, warnings, tip };
 }
+function chordSongMedian(values) {
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+function scoreChordSong(spec, strums, chromaFor, bpm, startTime) {
+    const difficulty = difficultyForBpm(bpm);
+    const tolerance = difficulty.toleranceMs / 1000;
+    const slotDuration = 30 / bpm;
+    const slots = slotsPerBar(spec.meter);
+    const expandedBars = expandSongBars(spec);
+    const totalBars = expandedBars.length;
+    const sorted = strums.slice().sort((a, b) => a.time - b.time);
+    // Cada batida vai para a casa mais próxima (janela ±½ colcheia).
+    const bySlot = [];
+    for (let i = 0; i < totalBars * slots; i += 1)
+        bySlot.push([]);
+    sorted.forEach((strum) => {
+        const slot = Math.round((strum.time - startTime) / slotDuration);
+        if (slot >= 0 && slot < bySlot.length)
+            bySlot[slot].push(strum);
+    });
+    const matched = [];
+    const leftovers = [];
+    const strumResults = [];
+    expandedBars.forEach((bar) => {
+        for (let k = 0; k < slots; k += 1) {
+            const global = bar.index * slots + k;
+            const candidates = bySlot[global];
+            const symbol = bar.pattern.charAt(k);
+            if (symbol !== "D" && symbol !== "U") {
+                leftovers.push(...candidates);
+                continue;
+            }
+            const slotTime = startTime + global * slotDuration;
+            const byDistance = candidates.slice().sort((a, b) => Math.abs(a.time - slotTime) - Math.abs(b.time - slotTime));
+            const chosen = byDistance[0];
+            leftovers.push(...byDistance.slice(1));
+            if (!chosen) {
+                strumResults.push({ bar: bar.index, slot: k, expected: symbol, status: "missing", deviationMs: null, direction: null });
+                continue;
+            }
+            const deviation = chosen.time - slotTime;
+            const next = sorted.find((strum) => strum.time > chosen.time);
+            const from = chosen.time + 0.03;
+            const to = Math.max(from + 0.02, Math.min(next ? next.time : Infinity, chosen.time + 0.35));
+            const chroma = chromaFor(from, to);
+            const confident = chosen.directionConfidence >= 0.6 && chosen.direction;
+            strumResults.push({
+                bar: bar.index,
+                slot: k,
+                expected: symbol,
+                status: Math.abs(deviation) <= tolerance ? "ok" : "timing",
+                deviationMs: Math.round(deviation * 1000),
+                direction: confident ? chosen.direction : null,
+            });
+            matched.push({ strum: chosen, bar: bar.index, expected: symbol, deviation, chord: classifyChord(chroma, bar.chord).chord, chroma });
+        }
+    });
+    const expectedStrums = strumResults.length;
+    const onTimeStrums = strumResults.filter((result) => result.status === "ok").length;
+    const timingCount = strumResults.filter((result) => result.status === "timing").length;
+    const missingCount = strumResults.filter((result) => result.status === "missing").length;
+    const strongLimit = matched.length ? 0.5 * chordSongMedian(matched.map((match) => match.strum.strength)) : 0;
+    const extraStrums = leftovers.filter((strum) => strum.strength >= strongLimit).length;
+    const strumPercent = percent(onTimeStrums, expectedStrums + extraStrums);
+    // Compassos.
+    const problems = [];
+    const warnings = [];
+    const bars = expandedBars.map((bar) => {
+        const own = matched.filter((match) => match.bar === bar.index);
+        if (!own.length)
+            return { index: bar.index, expected: bar.chord, played: null, status: "missing", lateChange: false, missingTones: [] };
+        const names = own.map((match) => match.chord);
+        const hits = names.filter((name) => name === bar.chord).length;
+        const counts = new Map();
+        names.forEach((name) => { if (name)
+            counts.set(name, (counts.get(name) || 0) + 1); });
+        let common = "?";
+        let commonCount = 0;
+        counts.forEach((count, name) => { if (count > commonCount) {
+            common = name;
+            commonCount = count;
+        } });
+        const previous = bar.index > 0 ? expandedBars[bar.index - 1].chord : null;
+        const lateChange = previous !== null && previous !== bar.chord && own.length >= 2
+            && names[0] === previous && names.slice(1).every((name) => name === bar.chord);
+        if (hits * 2 > own.length || lateChange) {
+            const sum = new Array(12).fill(0);
+            own.forEach((match) => match.chroma.forEach((value, i) => { sum[i] += value; }));
+            return { index: bar.index, expected: bar.chord, played: bar.chord, status: "ok", lateChange, missingTones: missingTones(sum, bar.chord) };
+        }
+        return { index: bar.index, expected: bar.chord, played: common, status: "wrong", lateChange: false, missingTones: [] };
+    });
+    const correctBars = bars.filter((bar) => bar.status === "ok").length;
+    const chordPercent = percent(correctBars, totalBars);
+    bars.forEach((bar) => {
+        const label = `Compasso ${bar.index + 1}`;
+        if (bar.status === "wrong")
+            problems.push(`${label}: tocou ${bar.played} em vez de ${bar.expected}.`);
+        else if (bar.status === "missing")
+            problems.push(`${label}: faltou ${bar.expected}.`);
+        else {
+            if (bar.lateChange)
+                warnings.push(`Trocou tarde para o ${bar.expected} no compasso ${bar.index + 1}.`);
+            bar.missingTones.forEach((tone) => {
+                warnings.push(`${label} (${bar.expected}): o ${tone} não apareceu. Confira se alguma corda está abafada.`);
+            });
+        }
+    });
+    const parts = [];
+    if (timingCount)
+        parts.push(`${timingCount} ${timingCount === 1 ? "batida fora do tempo" : "batidas fora do tempo"}`);
+    if (missingCount)
+        parts.push(`${missingCount} faltando`);
+    if (extraStrums)
+        parts.push(`${extraStrums} a mais`);
+    if (parts.length)
+        problems.push(`${parts.join(", ")}.`);
+    // Tendência de tempo.
+    let tendencyMs = null;
+    let tendencyMessage = null;
+    if (matched.length) {
+        tendencyMs = Math.round((matched.reduce((sum, match) => sum + match.deviation, 0) / matched.length) * 1000);
+        if (Math.abs(tendencyMs) > 40) {
+            tendencyMessage = tendencyMs > 0
+                ? `Você tende a atrasar (+${tendencyMs} ms).`
+                : `Você tende a adiantar (${tendencyMs} ms).`;
+        }
+    }
+    // Direção.
+    const confidentMatches = matched.filter((match) => match.strum.directionConfidence >= 0.6 && match.strum.direction);
+    if (confidentMatches.filter((match) => match.expected === "U" && match.strum.direction === "down").length >= 2) {
+        warnings.push("Nas batidas para cima (↑), parece que você está batendo para baixo.");
+    }
+    if (confidentMatches.filter((match) => match.expected === "D" && match.strum.direction === "up").length >= 2) {
+        warnings.push("Nas batidas para baixo (↓), parece que você está batendo para cima.");
+    }
+    // Dica.
+    const isProblem = (bar) => bar.status !== "ok";
+    let tip;
+    if (chordPercent >= 90 && strumPercent >= 80) {
+        tip = difficulty.id === "dificil" ? "Exercício dominado!" : "Muito bem! Tente o próximo nível.";
+    }
+    else if (chordPercent < 60) {
+        tip = `${difficulty.id === "facil" ? "Continue no Fácil" : "Volte para o Fácil"} e foque nos compassos ${worstStretch(bars, isProblem)}.`;
+    }
+    else if (strumPercent < 60) {
+        tip = "Os acordes estão certos; foque na batida com o metrônomo.";
+    }
+    else {
+        tip = `Repita focando nos compassos ${worstStretch(bars, isProblem)}.`;
+    }
+    return {
+        totalBars, correctBars, chordPercent, expectedStrums, onTimeStrums, extraStrums, strumPercent,
+        tendencyMs, tendencyMessage, bars, strums: strumResults, problems, warnings, tip,
+    };
+}

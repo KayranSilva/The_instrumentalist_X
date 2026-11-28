@@ -4,7 +4,7 @@ const { load } = require("./load");
 
 const S = load(
   ["pitch", "exercise-score", "chord-theory", "chord", "chord-score"],
-  "{ scoreChordSequence }",
+  "{ scoreChordSequence, scoreChordSong }",
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -70,4 +70,120 @@ test("sem segmentos", () => {
 test("abaixo de 90% foca no acorde com mais problemas", () => {
   const report = S.scoreChordSequence(["C", "Am", "F", "Am"], play(["C", "G", "F", "G"]));
   assert.equal(report.tip, "Repita focando no acorde Am.");
+});
+
+// ---------- Modo música ----------
+
+const SONG_PITCHES = { ...PITCHES, D: [2, 6, 9] };
+function chromaOf(chord) {
+  const chroma = new Array(12).fill(0);
+  SONG_PITCHES[chord].forEach((pc) => { chroma[pc] = 1; });
+  return chroma;
+}
+const SPEC = {
+  meter: "4/4", levels: ["medio"], pattern: "D-DU-UDU",
+  bars: [{ chord: "G", bars: 2 }, { chord: "C", bars: 1 }, { chord: "D", bars: 1 }],
+};
+const CHORDS = ["G", "G", "C", "D"];
+const BPM = 120;
+const SLOT = 30 / BPM;
+
+/** Execução: uma batida por casa esperada. `tweak(strum, bar, slot)` pode alterar/remover (null). */
+function run(spec, chords, tweak, extra = []) {
+  const slots = spec.meter === "3/4" ? 6 : 8;
+  const strums = [];
+  chords.forEach((chord, bar) => {
+    spec.pattern.split("").forEach((ch, slot) => {
+      if (ch === "-") return;
+      let strum = {
+        time: 1 + (bar * slots + slot) * SLOT, strength: 1, chord,
+        direction: ch === "D" ? "down" : "up", directionConfidence: 0.9, bar, slot,
+      };
+      if (tweak) strum = tweak(strum, bar, slot);
+      if (strum) strums.push(strum);
+    });
+  });
+  extra.forEach((s) => strums.push({ strength: 1, chord: "G", direction: null, directionConfidence: 0, ...s }));
+  strums.sort((a, b) => a.time - b.time);
+  const chromaFor = (from) => {
+    const found = strums.find((s) => Math.abs(s.time + 0.03 - from) < 1e-6);
+    return chromaOf(found ? found.chord : "G");
+  };
+  const plainStrums = strums.map(({ time, strength, direction, directionConfidence }) => ({ time, strength, direction, directionConfidence }));
+  return { strums: plainStrums, chromaFor };
+}
+const score = (r, spec = SPEC) => S.scoreChordSong(spec, r.strums, r.chromaFor, BPM, 1);
+
+test("música: execução perfeita", () => {
+  const report = score(run(SPEC, CHORDS));
+  assert.equal(report.totalBars, 4);
+  assert.equal(report.chordPercent, 100);
+  assert.equal(report.strumPercent, 100);
+  assert.equal(report.expectedStrums, 24);
+  assert.equal(report.extraStrums, 0);
+  assert.equal(report.tip, "Muito bem! Tente o próximo nível.");
+  assert.deepEqual(plain(report.problems), []);
+});
+
+test("música: batidas atrasadas além da tolerância", () => {
+  const report = score(run(SPEC, CHORDS, (s) => ({ ...s, time: s.time + 0.12 })));
+  assert.equal(report.strumPercent, 0);
+  assert.ok(report.strums.every((s) => s.status === "timing"));
+  assert.ok(report.tendencyMessage.startsWith("Você tende a atrasar"));
+});
+
+test("música: troca tardia do acorde", () => {
+  const report = score(run(SPEC, CHORDS, (s, bar, slot) => (bar === 2 && slot === 0 ? { ...s, chord: "G" } : s)));
+  assert.equal(report.bars[2].status, "ok");
+  assert.equal(report.bars[2].lateChange, true);
+  assert.ok(report.warnings.includes("Trocou tarde para o C no compasso 3."));
+});
+
+test("música: compasso errado", () => {
+  const report = score(run(SPEC, CHORDS, (s, bar) => (bar === 2 && s.slot <= 5 ? { ...s, chord: "G" } : s)));
+  assert.equal(report.bars[2].status, "wrong");
+  assert.equal(report.bars[2].played, "G");
+  assert.ok(report.problems.includes("Compasso 3: tocou G em vez de C."));
+});
+
+test("música: batida forte numa pausa é extra", () => {
+  const report = score(run(SPEC, CHORDS, null, [{ time: 1 + 1 * SLOT }]));
+  assert.equal(report.extraStrums, 1);
+  assert.equal(report.strumPercent, 96);
+});
+
+test("música: batida fraca numa pausa não conta", () => {
+  const report = score(run(SPEC, CHORDS, null, [{ time: 1 + 1 * SLOT, strength: 0.1 }]));
+  assert.equal(report.extraStrums, 0);
+  assert.equal(report.strumPercent, 100);
+});
+
+test("música: bater todas as colcheias", () => {
+  const all = { ...SPEC, pattern: "DUDUDUDU" };
+  const report = score(run(all, CHORDS), SPEC);
+  assert.ok(report.strumPercent < 80);
+});
+
+test("música: direção invertida só avisa", () => {
+  const perfect = score(run(SPEC, CHORDS));
+  const report = score(run(SPEC, CHORDS, (s) => (s.direction === "up" ? { ...s, direction: "down" } : s)));
+  assert.ok(report.warnings.includes("Nas batidas para cima (↑), parece que você está batendo para baixo."));
+  assert.equal(report.chordPercent, perfect.chordPercent);
+  assert.equal(report.strumPercent, perfect.strumPercent);
+});
+
+test("música: sem batidas", () => {
+  const report = S.scoreChordSong(SPEC, [], () => new Array(12).fill(0), BPM, 1);
+  assert.equal(report.chordPercent, 0);
+  assert.equal(report.strumPercent, 0);
+  assert.ok(report.bars.every((b) => b.status === "missing"));
+  assert.ok(report.problems.includes("Compasso 1: faltou G."));
+});
+
+test("música: 3/4", () => {
+  const spec = { meter: "3/4", levels: ["medio"], pattern: "D-DUDU", bars: [{ chord: "C", bars: 2 }, { chord: "G", bars: 1 }] };
+  const r = run(spec, ["C", "C", "G"]);
+  const report = S.scoreChordSong(spec, r.strums, r.chromaFor, BPM, 1);
+  assert.equal(report.expectedStrums, 15);
+  assert.equal(report.strumPercent, 100);
 });
