@@ -197,13 +197,40 @@ test("8 batidas a 120 BPM em colcheias: tempos ±15 ms e direção ↓↑ altern
   assert.equal(Math.max(...strums.map((s) => s.strength)), 1);
 });
 
-test("ukulele: batidas ↓↑ detectadas", () => {
+test("ukulele: batidas ↓↑ detectadas, sem direção (afinação reentrante)", () => {
   const notes = shapeNotes(UKULELE_SHAPES.C, UKULELE_TUNING);
   const out = buffer(1.6);
   strumPattern(out, notes, [0, 1, 2, 3].map((i) => ({ time: 0.3 + i * 0.25, direction: i % 2 ? "up" : "down" })));
   const strums = C.detectStrums(out, RATE, "ukulele");
   assert.equal(strums.length, 4);
-  strums.forEach((s, i) => assert.ok(Math.abs(s.time - (0.3 + i * 0.25)) <= 0.015));
+  strums.forEach((s, i) => {
+    assert.ok(Math.abs(s.time - (0.3 + i * 0.25)) <= 0.015);
+    assert.equal(s.direction, null);
+    assert.equal(s.directionConfidence, 0);
+  });
+});
+
+test("batida lenta (20 ms por corda, ~100 ms no total) ↓ e ↑ → uma batida só", () => {
+  Object.keys(GUITAR_SHAPES).forEach((name) => {
+    ["down", "up"].forEach((direction) => {
+      const out = buffer(1.5);
+      strumPattern(out, shapeNotes(GUITAR_SHAPES[name], GUITAR_TUNING), [{ time: 0.3, direction }], { gapMs: 20 });
+      const strums = C.detectStrums(out, RATE, "violao");
+      assert.equal(strums.length, 1, `${name} ${direction}: ${strums.map((s) => s.time.toFixed(3)).join(" ")}`);
+      assert.ok(Math.abs(strums[0].time - 0.3) <= 0.015, `${name} ${direction}: ${strums[0].time.toFixed(3)}`);
+    });
+  });
+});
+
+test("8 colcheias a 180 BPM (10 ms por corda) → 8 batidas", () => {
+  const step = 30 / 180;
+  const events = [];
+  for (let i = 0; i < 8; i += 1) events.push({ time: 0.4 + i * step, direction: i % 2 === 0 ? "down" : "up" });
+  const out = buffer(0.4 + 8 * step + 0.5);
+  strumPattern(out, shapeNotes(GUITAR_SHAPES.G, GUITAR_TUNING), events);
+  const strums = C.detectStrums(out, RATE, "violao");
+  assert.equal(strums.length, 8, `tempos: ${strums.map((s) => s.time.toFixed(3)).join(" ")}`);
+  strums.forEach((s, i) => assert.ok(Math.abs(s.time - events[i].time) <= 0.015, `batida ${i + 1}: ${s.time.toFixed(3)} vs ${events[i].time.toFixed(3)}`));
 });
 
 test("piano: batidas sem direção", () => {

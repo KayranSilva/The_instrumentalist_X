@@ -35,7 +35,7 @@ const CHORD_SETTINGS = {
   fluxMedianRatio: 2,         // pico precisa ser ≥ 2× a mediana local…
   fluxFraction: 0.1,          // …e ≥ mediana + 10% do maior pico da gravação
   fluxMinLevel: 0.02,         // piso absoluto (fluxo normalizado pela janela)
-  refractorySeconds: 0.1,     // uma batida lenta leva até ~100 ms da 1ª à última corda
+  refractorySeconds: 0.13,    // uma batida lenta leva até ~100 ms da 1ª à última corda (+ a cauda do fluxo); 180 BPM em colcheias = 167 ms
   takeoverRatio: 2,           // no grupo, um pico > 2× o primeiro passa a ser o ataque
   onsetSearchSeconds: 0.06,   // quanto voltar a partir do pico para achar a borda de subida
   onsetFraction: 0.25,        // borda de subida do fluxo (fração do pico)…
@@ -404,7 +404,7 @@ function detectStrums(samples: Float32Array, sampleRate: number, slug: string): 
   const radius = Math.max(1, Math.round(((S.fluxMedianSeconds / 2) * rate) / hop));
   const maxFlux = chordMax(flux);
   // `first` = 1º pico do grupo (dá o instante); `height` = o maior (dá a força).
-  type Peak = { first: number; height: number };
+  type Peak = { start: number; first: number; height: number };
   const peaks: Peak[] = [];
   const refractory = Math.round((S.refractorySeconds * rate) / hop);
   for (let k = 1; k < flux.length - 1; k += 1) {
@@ -413,13 +413,13 @@ function detectStrums(samples: Float32Array, sampleRate: number, slug: string): 
     const threshold = Math.max(median * S.fluxMedianRatio, median + S.fluxFraction * maxFlux, S.fluxMinLevel);
     if (flux[k] < threshold) continue;
     const last = peaks[peaks.length - 1];
-    if (last && k - last.first < refractory) {
+    if (last && k - last.start < refractory) {
       // Um pico bem maior no grupo é o ataque de verdade (o anterior era ruído de soltar a nota).
       if (flux[k] > S.takeoverRatio * flux[last.first]) last.first = k;
       last.height = Math.max(last.height, flux[k]);
       continue;
     }
-    peaks.push({ first: k, height: flux[k] });
+    peaks.push({ start: k, first: k, height: flux[k] });
   }
 
   // 3) Instante do ataque: borda de subida do fluxo antes do pico (numa janela
@@ -449,8 +449,10 @@ function detectStrums(samples: Float32Array, sampleRate: number, slug: string): 
   });
   if (!attacks.length) return [];
 
-  // 5) Direção (não existe no piano).
-  const strummed = slug !== "piano";
+  // 5) Direção (só violão e guitarra).
+  // Piano não tem direção; no ukulele (afinação reentrante G4 C4 E4 A4) a ordem
+  // das cordas não segue a altura, então a direção não é confiável.
+  const strummed = slug !== "piano" && slug !== "ukulele";
   const tallest = chordMax(attacks.map(({ peak }) => peak.height));
   return attacks.map(({ peak, time }) => {
     let direction: "down" | "up" | null = null;
