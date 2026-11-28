@@ -311,6 +311,7 @@
   let savedExercise: SavedExercise | null = null;
   let unsavedExercise: { id: string; kind: ExerciseKind; notes: string[]; chords: ChordSpec | null } | null = null;
   let shownKind: ExerciseKind = "notes";
+  let shownInstrument = "";
   let exerciseLoad = 0;
   let analyzing = false;
   let previewUrl = "";
@@ -356,6 +357,7 @@
     });
     const kind = currentKind();
     shownKind = kind;
+    shownInstrument = instrumentSelect.value;
     const chords = kind !== "notes";
     $("notesEditor").hidden = chords;
     $("chordsEditor").hidden = !chords;
@@ -609,7 +611,14 @@
 
   exerciseEnabled.addEventListener("change", () => { updateExerciseBox(); renderNotes(); });
   instrumentSelect.addEventListener("change", () => {
-    if (currentKind() !== "notes" && !supportsChords(instrumentSelect.value)) { switchKind("notes"); return; }
+    if (currentKind() !== "notes" && !supportsChords(instrumentSelect.value)) {
+      if (exerciseFilled(currentKind()) && !window.confirm("Trocar o tipo apaga o gabarito atual. Continuar?")) {
+        instrumentSelect.value = shownInstrument;
+        return;
+      }
+      switchKind("notes");
+      return;
+    }
     updateExerciseBox();
     renderNotes();
   });

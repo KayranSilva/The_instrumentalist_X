@@ -2,11 +2,17 @@
 // Avaliação de exercícios de acordes. Funções puras, sem DOM (testadas em
 // tests/chord-score.test.js). Depende de chord.js (ChordSegment, missingTones)
 // e exercise-score.js (percent, worstStretch), carregados antes.
+/** O segmento conta como o acorde esperado se o rótulo bate ou se, preferindo o esperado,
+ *  a classificação o aceita (mesma regra do modo música: C7/Cmaj7 valem quando pede C). */
+function chordSegmentMatches(segment, expected) {
+    return segment.chord === expected || classifyChord(segment.chroma, expected).chord === expected;
+}
 /** Alinha por distância de edição (inserção/remoção/troca custam 1). Devolve, para cada
  *  acorde esperado, o índice do segmento tocado correspondente (-1 = faltou) e as sobras. */
-function chordScoreAlign(expected, playedNames) {
+function chordScoreAlign(expected, segments) {
     const n = expected.length;
-    const m = playedNames.length;
+    const m = segments.length;
+    const same = expected.map((name) => segments.map((segment) => chordSegmentMatches(segment, name)));
     const cost = [];
     for (let i = 0; i <= n; i += 1) {
         cost.push(new Array(m + 1).fill(0));
@@ -16,7 +22,7 @@ function chordScoreAlign(expected, playedNames) {
             else if (j === 0)
                 cost[i][j] = i;
             else
-                cost[i][j] = Math.min(cost[i - 1][j - 1] + (expected[i - 1] === playedNames[j - 1] ? 0 : 1), cost[i - 1][j] + 1, cost[i][j - 1] + 1);
+                cost[i][j] = Math.min(cost[i - 1][j - 1] + (same[i - 1][j - 1] ? 0 : 1), cost[i - 1][j] + 1, cost[i][j - 1] + 1);
         }
     }
     const match = new Array(n).fill(-1);
@@ -24,7 +30,7 @@ function chordScoreAlign(expected, playedNames) {
     let i = n;
     let j = m;
     while (i > 0 || j > 0) {
-        if (i > 0 && j > 0 && cost[i][j] === cost[i - 1][j - 1] + (expected[i - 1] === playedNames[j - 1] ? 0 : 1)) {
+        if (i > 0 && j > 0 && cost[i][j] === cost[i - 1][j - 1] + (same[i - 1][j - 1] ? 0 : 1)) {
             match[i - 1] = j - 1;
             i -= 1;
             j -= 1;
@@ -41,15 +47,14 @@ function chordScoreAlign(expected, playedNames) {
 }
 function scoreChordSequence(expected, segments) {
     const total = expected.length;
-    const { match, extras } = chordScoreAlign(expected, segments.map((segment) => segment.chord || "?"));
+    const { match, extras } = chordScoreAlign(expected, segments);
     const results = expected.map((name, index) => {
         if (match[index] < 0)
             return { index, expected: name, played: null, status: "missing", missingTones: [] };
         const segment = segments[match[index]];
-        const played = segment.chord || "?";
-        if (played !== name)
-            return { index, expected: name, played, status: "wrong", missingTones: [] };
-        return { index, expected: name, played, status: "ok", missingTones: missingTones(segment.chroma, name) };
+        if (!chordSegmentMatches(segment, name))
+            return { index, expected: name, played: segment.chord, status: "wrong", missingTones: [] };
+        return { index, expected: name, played: name, status: "ok", missingTones: missingTones(segment.chroma, name) };
     });
     const correct = results.filter((result) => result.status === "ok").length;
     const correctPercent = percent(correct, total);
@@ -57,8 +62,11 @@ function scoreChordSequence(expected, segments) {
     const warnings = [];
     results.forEach((result) => {
         const label = `Acorde ${result.index + 1}`;
-        if (result.status === "wrong")
-            problems.push(`${label}: tocou ${result.played} em vez de ${result.expected}.`);
+        if (result.status === "wrong") {
+            problems.push(result.played === null
+                ? `${label}: não foi reconhecido (esperado ${result.expected}).`
+                : `${label}: tocou ${result.played} em vez de ${result.expected}.`);
+        }
         else if (result.status === "missing")
             problems.push(`${label}: faltou ${result.expected}.`);
         else
@@ -164,7 +172,7 @@ function scoreChordSong(spec, strums, chromaFor, bpm, startTime) {
         const counts = new Map();
         names.forEach((name) => { if (name)
             counts.set(name, (counts.get(name) || 0) + 1); });
-        let common = "?";
+        let common = null;
         let commonCount = 0;
         counts.forEach((count, name) => { if (count > commonCount) {
             common = name;
@@ -184,8 +192,11 @@ function scoreChordSong(spec, strums, chromaFor, bpm, startTime) {
     const chordPercent = percent(correctBars, totalBars);
     bars.forEach((bar) => {
         const label = `Compasso ${bar.index + 1}`;
-        if (bar.status === "wrong")
-            problems.push(`${label}: tocou ${bar.played} em vez de ${bar.expected}.`);
+        if (bar.status === "wrong") {
+            problems.push(bar.played === null
+                ? `${label}: o acorde não foi reconhecido (esperado ${bar.expected}).`
+                : `${label}: tocou ${bar.played} em vez de ${bar.expected}.`);
+        }
         else if (bar.status === "missing")
             problems.push(`${label}: faltou ${bar.expected}.`);
         else {
@@ -227,11 +238,16 @@ function scoreChordSong(spec, strums, chromaFor, bpm, startTime) {
     // Dica.
     const isProblem = (bar) => bar.status !== "ok";
     let tip;
+    const offered = DIFFICULTIES.filter((item) => (spec.levels || []).indexOf(item.id) >= 0);
+    const rank = (id) => DIFFICULTIES.findIndex((item) => item.id === id);
+    const lowest = offered.length ? offered[0] : DIFFICULTIES[0];
+    const hasHigher = offered.some((item) => rank(item.id) > rank(difficulty.id));
     if (chordPercent >= 90 && strumPercent >= 80) {
-        tip = difficulty.id === "dificil" ? "Exercício dominado!" : "Muito bem! Tente o próximo nível.";
+        tip = hasHigher ? "Muito bem! Tente o próximo nível." : "Exercício dominado!";
     }
     else if (chordPercent < 60) {
-        tip = `${difficulty.id === "facil" ? "Continue no Fácil" : "Volte para o Fácil"} e foque nos compassos ${worstStretch(bars, isProblem)}.`;
+        const verb = rank(difficulty.id) <= rank(lowest.id) ? "Continue no" : "Volte para o";
+        tip = `${verb} ${lowest.label} e foque nos compassos ${worstStretch(bars, isProblem)}.`;
     }
     else if (strumPercent < 60) {
         tip = "Os acordes estão certos; foque na batida com o metrônomo.";

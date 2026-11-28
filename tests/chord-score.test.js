@@ -57,7 +57,18 @@ test("segmento sem nome conta como errado", () => {
   const seg = { chord: null, start: 0, end: 1, score: 0, chroma: new Array(12).fill(0) };
   const report = S.scoreChordSequence(["C"], [seg]);
   assert.equal(report.results[0].status, "wrong");
-  assert.equal(report.results[0].played, "?");
+  assert.equal(report.results[0].played, null);
+  assert.ok(report.problems.includes("Acorde 1: não foi reconhecido (esperado C)."));
+  assert.ok(!report.problems.some((p) => p.includes("?")));
+});
+
+test("sequência livre aceita variação próxima do esperado (Cmaj7 quando pede C)", () => {
+  // Cmaj7 como sai de um instrumento real: a sétima (B) mais fraca. Sem preferência é Cmaj7.
+  const chroma = new Array(12).fill(0);
+  chroma[0] = 1; chroma[4] = 1; chroma[7] = 1; chroma[11] = 0.5;
+  const report = S.scoreChordSequence(["C"], [{ chord: "Cmaj7", start: 0, end: 1, score: 0.9, chroma }]);
+  assert.equal(report.results[0].status, "ok");
+  assert.equal(report.correctPercent, 100);
 });
 
 test("sem segmentos", () => {
@@ -115,7 +126,8 @@ function run(spec, chords, tweak, extra = []) {
 const score = (r, spec = SPEC) => S.scoreChordSong(spec, r.strums, r.chromaFor, BPM, 1);
 
 test("música: execução perfeita", () => {
-  const report = score(run(SPEC, CHORDS));
+  const spec = { ...SPEC, levels: ["medio", "dificil"] };
+  const report = score(run(spec, CHORDS), spec);
   assert.equal(report.totalBars, 4);
   assert.equal(report.chordPercent, 100);
   assert.equal(report.strumPercent, 100);
@@ -123,6 +135,37 @@ test("música: execução perfeita", () => {
   assert.equal(report.extraStrums, 0);
   assert.equal(report.tip, "Muito bem! Tente o próximo nível.");
   assert.deepEqual(plain(report.problems), []);
+});
+
+test("música: perfeito no Médio sem Difícil oferecido → dominado", () => {
+  const spec = { ...SPEC, levels: ["facil", "medio"] };
+  const report = score(run(spec, CHORDS), spec);
+  assert.equal(report.tip, "Exercício dominado!");
+});
+
+test("música: acordes < 60% com Fácil não oferecido → volta para o Médio", () => {
+  const spec = { ...SPEC, levels: ["medio", "dificil"] };
+  const r = run(spec, ["C", "C", "G", "G"]);
+  const report = S.scoreChordSong(spec, r.strums, r.chromaFor, 180, 1);
+  assert.ok(report.chordPercent < 60);
+  assert.ok(report.tip.includes("Médio"), report.tip);
+  assert.ok(report.tip.startsWith("Volte para o Médio e foque nos compassos"), report.tip);
+});
+
+test("música: acordes < 60% no nível mais baixo oferecido → continue nele", () => {
+  const spec = { ...SPEC, levels: ["medio", "dificil"] };
+  const r = run(spec, ["C", "C", "G", "G"]);
+  const report = score(r, spec);
+  assert.ok(report.tip.startsWith("Continue no Médio e foque nos compassos"), report.tip);
+});
+
+test("música: compasso sem acorde reconhecido", () => {
+  const r = run(SPEC, CHORDS);
+  const silent = (from) => (from > 1 + 16 * SLOT && from < 1 + 24 * SLOT ? new Array(12).fill(0) : r.chromaFor(from));
+  const report = S.scoreChordSong(SPEC, r.strums, silent, BPM, 1);
+  assert.equal(report.bars[2].status, "wrong");
+  assert.equal(report.bars[2].played, null);
+  assert.ok(report.problems.includes("Compasso 3: o acorde não foi reconhecido (esperado C)."));
 });
 
 test("música: batidas atrasadas além da tolerância", () => {

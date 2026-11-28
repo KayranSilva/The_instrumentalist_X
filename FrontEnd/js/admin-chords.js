@@ -40,8 +40,8 @@ const AdminChords = (() => {
         return String(Math.round(value * 10) / 10).replace(".", ",");
     }
     function patternButtons(value, scope) {
-        return [...value].map((stroke, slot) => `<button type="button" class="strum-slot${stroke === "-" ? " is-rest" : ""}" data-${scope}="${slot}"`
-            + ` aria-label="Casa ${slot + 1}: ${stroke === "D" ? "para baixo" : stroke === "U" ? "para cima" : "pausa"}">${patternToArrows(stroke)}</button>`).join("");
+        return [...value].map((stroke, slot) => `<button type="button" class="strum-slot${stroke === "-" ? " is-rest" : ""}" data-${esc(scope)}="${slot}"`
+            + ` aria-label="Casa ${slot + 1}: ${stroke === "D" ? "para baixo" : stroke === "U" ? "para cima" : "pausa"}">${esc(patternToArrows(stroke))}</button>`).join("");
     }
     function cycle(value, slot) {
         return value.slice(0, slot) + NEXT_STROKE[value.charAt(slot)] + value.slice(slot + 1);
@@ -52,7 +52,7 @@ const AdminChords = (() => {
         for (let index = 0; index < total; index += 1) {
             const bar = kind === "chords_song" ? bars[index] : null;
             const extra = bar
-                ? `${bar.bars > 1 ? `<small>×${bar.bars}</small>` : ""}${bar.pattern ? `<small>${patternToArrows(bar.pattern)}</small>` : ""}`
+                ? `${bar.bars > 1 ? `<small>×${esc(String(bar.bars))}</small>` : ""}${bar.pattern ? `<small>${esc(patternToArrows(bar.pattern))}</small>` : ""}`
                 : "";
             chips.push(`<button type="button" class="note-insert" data-insert="${index}" title="Inserir acorde aqui" aria-label="Inserir acorde antes do acorde ${index + 1}">+</button>`
                 + `<span class="note-chip${index === selected ? " is-selected" : ""}">`
@@ -71,9 +71,9 @@ const AdminChords = (() => {
         el("chordEditorIndex").textContent = String(selected + 1);
         const rootSelect = el("chordRoot");
         const qualitySelect = el("chordQuality");
-        rootSelect.innerHTML = NOTE_NAMES.map((name) => `<option value="${name}">${name}</option>`).join("");
+        rootSelect.innerHTML = NOTE_NAMES.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
         qualitySelect.innerHTML = Object.keys(CHORD_QUALITIES)
-            .map((quality) => `<option value="${quality}">${esc(QUALITY_LABEL[quality] || quality)}</option>`).join("");
+            .map((quality) => `<option value="${esc(quality)}">${esc(QUALITY_LABEL[quality] || quality)}</option>`).join("");
         rootSelect.value = match[1];
         qualitySelect.value = match[2];
         const song = kind === "chords_song";
@@ -242,6 +242,13 @@ const AdminChords = (() => {
             return;
         }
         setKind(next);
+        // O gabarito vem do banco (o professor pode gravá-lo direto pelo PostgREST): só entra
+        // no editor depois de validado.
+        if (validateChordSpec(next, chords)) {
+            if (root)
+                setTextError("O gabarito salvo está inválido e não pode ser editado; crie um novo.");
+            return;
+        }
         if (next === "chords_free") {
             sequence = (chords.sequence || []).slice();
         }

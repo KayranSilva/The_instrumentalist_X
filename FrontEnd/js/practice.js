@@ -747,7 +747,7 @@
         report.warnings.forEach((warning) => notices.push(`<p class="notice notice--warn">⚠ ${esc(warning)}</p>`));
         chordNotices(notices);
         $("reportChips").innerHTML = report.results.map((result) => {
-            const detail = result.status === "missing" ? "—" : result.status === "wrong" ? (result.played || "?") : "";
+            const detail = result.status === "missing" ? "—" : result.status === "wrong" ? (result.played || "não reconhecido") : "";
             return `<span class="chip chip--${result.status}" title="Acorde ${result.index + 1}: ${esc(CHORD_STATUS_LABEL[result.status])}">`
                 + `${esc(result.expected)}<small>${esc(detail)}</small></span>`;
         }).join("");
@@ -780,7 +780,7 @@
                 return `<i class="strum strum--${strum.status}" title="${esc(STRUM_STATUS_LABEL[strum.status] + deviation)}">${arrow}</i>`;
             }).join("");
             const detail = bar.status === "missing" ? "—"
-                : bar.status === "wrong" ? (bar.played || "?")
+                : bar.status === "wrong" ? (bar.played || "não reconhecido")
                     : bar.lateChange ? "troca tarde" : "";
             return `<span class="chip chip--bar chip--${bar.status}" title="Compasso ${bar.index + 1}: ${esc(CHORD_STATUS_LABEL[bar.status])}">`
                 + `${esc(bar.expected)}<small>${esc(detail)}</small><small class="strum-pattern">${grid}</small></span>`;
