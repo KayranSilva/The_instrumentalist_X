@@ -48,11 +48,15 @@ function chordToneNames(name) {
     const classes = chordPitchClasses(name);
     return classes ? classes.map((pc) => NOTE_NAMES[pc]) : [];
 }
+/** Na digitação em lote, a tônica pode vir em minúscula ("bb" = Bb). */
+function capitalizeRoot(token) {
+    return token.charAt(0).toUpperCase() + token.slice(1);
+}
 function parseSequenceText(text) {
     const chords = [];
     const tokens = text.split(/\s+/).filter(Boolean);
     for (const token of tokens) {
-        const chord = normalizeChordName(token);
+        const chord = normalizeChordName(capitalizeRoot(token));
         if (!chord)
             return { chords, invalid: token };
         chords.push(chord);
@@ -65,7 +69,7 @@ function parseSongText(text) {
     const tokens = text.split(/\s+/).filter(Boolean);
     for (const token of tokens) {
         const star = token.indexOf("*");
-        const chord = normalizeChordName(star < 0 ? token : token.slice(0, star));
+        const chord = normalizeChordName(capitalizeRoot(star < 0 ? token : token.slice(0, star)));
         const countText = star < 0 ? "1" : token.slice(star + 1);
         const count = /^\d+$/.test(countText) ? Number(countText) : 0;
         if (!chord || count < 1)
