@@ -32,20 +32,20 @@ const Metronome = (() => {
             this.track(osc);
         }
         /** Nota "dedilhada": fundamental + harmônico com decaimento. */
-        tone(midi, time, duration) {
+        tone(midi, time, duration, level = 1) {
             const frequency = midiToFrequency(midi);
             const gain = this.ctx.createGain();
             gain.gain.setValueAtTime(0.0001, time);
-            gain.gain.exponentialRampToValueAtTime(0.3, time + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.3 * level, time + 0.01);
             gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.1, duration));
             gain.connect(this.ctx.destination);
             [1, 2].forEach((harmonic, index) => {
                 const osc = this.ctx.createOscillator();
-                const level = this.ctx.createGain();
+                const weight = this.ctx.createGain();
                 osc.type = index ? "sine" : "triangle";
                 osc.frequency.value = frequency * harmonic;
-                level.gain.value = index ? 0.25 : 1;
-                osc.connect(level).connect(gain);
+                weight.gain.value = index ? 0.25 : 1;
+                osc.connect(weight).connect(gain);
                 osc.start(time);
                 osc.stop(time + duration + 0.05);
                 this.track(osc);
@@ -81,5 +81,43 @@ const Metronome = (() => {
         }
         return times;
     }
-    return { createContext, Scheduler, playNotes, clicks };
+    /** Notas do acorde: tônica entre MIDI 48-59, demais acima dela em ordem crescente. */
+    function chordVoicing(chord) {
+        const pcs = chordPitchClasses(chord);
+        if (!pcs || !pcs.length)
+            return [];
+        const root = 48 + pcs[0];
+        const rest = pcs.slice(1).map((pc) => root + ((pc - pcs[0] + 12) % 12 || 12)).sort((a, b) => a - b);
+        return [root, ...rest];
+    }
+    /** Um golpe de palhetada: ↓ grave→agudo, ↑ agudo→grave (mais suave), notas defasadas 12 ms; ganho dividido pelo nº de notas p/ não saturar. */
+    function strum(scheduler, chord, time, direction, duration) {
+        const notes = chordVoicing(chord);
+        if (direction === "U")
+            notes.reverse();
+        notes.forEach((midi, i) => scheduler.tone(midi, time + i * 0.012, duration, (direction === "U" ? 0.7 : 1) / notes.length));
+    }
+    /** Um acorde ↓ a cada 2 tempos. Devolve o horário de término. */
+    function playChordSequence(scheduler, chords, bpm, startAt) {
+        const step = (60 / bpm) * 2;
+        const start = startAt !== null && startAt !== void 0 ? startAt : scheduler.ctx.currentTime + 0.1;
+        chords.forEach((chord, i) => strum(scheduler, chord, start + i * step, "D", step * 0.95));
+        return start + chords.length * step;
+    }
+    /** Segue o padrão de cada compasso (colcheias; "-" é silêncio). Devolve o horário de término. */
+    function playSong(scheduler, spec, bpm, startAt) {
+        const slot = 30 / bpm;
+        const slots = slotsPerBar(spec.meter);
+        const start = startAt !== null && startAt !== void 0 ? startAt : scheduler.ctx.currentTime + 0.1;
+        const bars = expandSongBars(spec);
+        bars.forEach((bar, b) => {
+            const hits = [...bar.pattern].map((c, i) => (c === "D" || c === "U" ? i : -1)).filter((i) => i >= 0);
+            hits.forEach((i, k) => {
+                const next = k + 1 < hits.length ? hits[k + 1] : slots;
+                strum(scheduler, bar.chord, start + (b * slots + i) * slot, bar.pattern[i], (next - i) * slot * 0.95);
+            });
+        });
+        return start + bars.length * slots * slot;
+    }
+    return { createContext, Scheduler, playNotes, clicks, strum, playChordSequence, playSong };
 })();

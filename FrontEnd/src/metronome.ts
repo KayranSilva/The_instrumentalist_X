@@ -48,11 +48,11 @@ const Metronome = (() => {
       gain.connect(this.ctx.destination);
       [1, 2].forEach((harmonic, index) => {
         const osc = this.ctx.createOscillator();
-        const level = this.ctx.createGain();
+        const weight = this.ctx.createGain();
         osc.type = index ? "sine" : "triangle";
         osc.frequency.value = frequency * harmonic;
-        level.gain.value = index ? 0.25 : 1;
-        osc.connect(level).connect(gain);
+        weight.gain.value = index ? 0.25 : 1;
+        osc.connect(weight).connect(gain);
         osc.start(time);
         osc.stop(time + duration + 0.05);
         this.track(osc);
@@ -97,11 +97,11 @@ const Metronome = (() => {
     return [root, ...rest];
   }
 
-  /** Um golpe de palhetada: ↓ grave→agudo, ↑ agudo→grave (mais suave), notas defasadas 12 ms. */
+  /** Um golpe de palhetada: ↓ grave→agudo, ↑ agudo→grave (mais suave), notas defasadas 12 ms; ganho dividido pelo nº de notas p/ não saturar. */
   function strum(scheduler: Scheduler, chord: string, time: number, direction: "D" | "U", duration: number): void {
     const notes = chordVoicing(chord);
     if (direction === "U") notes.reverse();
-    notes.forEach((midi, i) => scheduler.tone(midi, time + i * 0.012, duration, direction === "U" ? 0.7 : 1));
+    notes.forEach((midi, i) => scheduler.tone(midi, time + i * 0.012, duration, (direction === "U" ? 0.7 : 1) / notes.length));
   }
 
   /** Um acorde ↓ a cada 2 tempos. Devolve o horário de término. */
