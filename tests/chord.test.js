@@ -4,7 +4,7 @@ const { load } = require("./load");
 
 const C = load(
   ["pitch", "exercise-score", "chord-theory", "chord"],
-  "{ chromaAt, classifyChord, missingTones, detectStrums, detectChordSegments, detectChordSegmentsAsync, midiToFrequency, nameToMidi, CHORD_QUALITIES }",
+  "{ chromaAt, classifyChord, missingTones, detectStrums, detectStrumsAsync, detectChordSegments, detectChordSegmentsAsync, midiToFrequency, nameToMidi, CHORD_QUALITIES }",
 );
 const RATE = 44100;
 // Valores criados no contexto do vm têm outro protótipo: copia para comparar.
@@ -195,6 +195,20 @@ test("8 batidas a 120 BPM em colcheias: tempos ±15 ms e direção ↓↑ altern
   });
   assert.ok(right >= 7, `direções certas: ${right}/8 — ${strums.map((s) => `${s.direction}:${s.directionConfidence.toFixed(2)}`).join(" ")}`);
   assert.equal(Math.max(...strums.map((s) => s.strength)), 1);
+});
+
+test("detectStrumsAsync dá o mesmo resultado que detectStrums e informa o progresso", async () => {
+  const out = buffer(2.8);
+  const events = [];
+  for (let i = 0; i < 8; i += 1) events.push({ time: 0.4 + i * 0.25, direction: i % 2 === 0 ? "down" : "up" });
+  strumPattern(out, shapeNotes(GUITAR_SHAPES.G, GUITAR_TUNING), events);
+  const progress = [];
+  const strums = await C.detectStrumsAsync(out, RATE, "violao", (fraction) => progress.push(fraction));
+  assert.deepEqual(plain(strums), plain(C.detectStrums(out, RATE, "violao")));
+  assert.equal(strums.length, 8);
+  assert.ok(progress.length > 0);
+  assert.equal(progress[progress.length - 1], 1);
+  progress.forEach((fraction, i) => assert.ok(fraction >= 0 && fraction <= 1 && (i === 0 || fraction >= progress[i - 1])));
 });
 
 test("ukulele: batidas ↓↑ detectadas, sem direção (afinação reentrante)", () => {

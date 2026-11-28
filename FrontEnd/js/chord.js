@@ -47,6 +47,7 @@ const CHORD_SETTINGS = {
     directionSeconds: 0.06, // duração máxima considerada de uma batida (6 cordas)
     directionSpanOctaves: 2, // E2 → E4: converte ms/oitava em Δt entre a corda grave e a aguda
     directionFullSeconds: 0.008, // |Δt| que dá confiança 1
+    asyncSliceMs: 30, // detectStrumsAsync cede a vez à tela a cada ~30 ms
 };
 const chordFftCache = {};
 function chordFftTables(size) {
@@ -112,6 +113,52 @@ function chordHann(size) {
         window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size);
     return window;
 }
+const chordRealFftCache = {};
+function chordRealFftPlan(size) {
+    const cached = chordRealFftCache[size];
+    if (cached)
+        return cached;
+    const { cos, sin } = chordFftTables(size);
+    const plan = {
+        size, window: chordHann(size), re: new Float64Array(size / 2), im: new Float64Array(size / 2), cos, sin,
+    };
+    chordRealFftCache[size] = plan;
+    return plan;
+}
+/**
+ * |X(k)| para k em [k0, k1] (k1 < N/2) do quadro com janela Hann que começa
+ * na amostra `start` (zeros fora do sinal).
+ */
+function chordRealSpectrum(data, start, plan, k0, k1, out) {
+    const { size, window, re, im, cos, sin } = plan;
+    const half = size / 2;
+    // Funções globais em variáveis locais: no vm do Node (testes) cada acesso a
+    // um global passa por um interceptador e custa ~100× mais dentro do laço.
+    const sqrt = Math.sqrt;
+    if (start >= 0 && start + size <= data.length) {
+        for (let n = 0, i = start; n < half; n += 1, i += 2) {
+            re[n] = data[i] * window[2 * n];
+            im[n] = data[i + 1] * window[2 * n + 1];
+        }
+    }
+    else {
+        for (let n = 0; n < half; n += 1) {
+            const i = start + 2 * n;
+            re[n] = i >= 0 && i < data.length ? data[i] * window[2 * n] : 0;
+            im[n] = i + 1 >= 0 && i + 1 < data.length ? data[i + 1] * window[2 * n + 1] : 0;
+        }
+    }
+    chordFft(re, im);
+    for (let k = k0; k <= k1; k += 1) {
+        const j = k === 0 ? 0 : half - k;
+        const zr = re[k], zi = im[k], cr = re[j], ci = -im[j];
+        const er = (zr + cr) / 2, ei = (zi + ci) / 2; // parte das amostras pares
+        const or = (zi - ci) / 2, oi = (cr - zr) / 2; // parte das ímpares
+        const xr = er + cos[k] * or - sin[k] * oi;
+        const xi = ei + cos[k] * oi + sin[k] * or;
+        out[k] = sqrt(xr * xr + xi * xi);
+    }
+}
 const chordPlanCache = {};
 function chordRange(slug) {
     return INSTRUMENT_RANGES[slug] || INSTRUMENT_RANGES.piano;
@@ -131,6 +178,7 @@ function chordChromaPlan(rate, slug) {
     const pitchClass = new Int8Array(bins).fill(-1);
     const weight = new Float64Array(bins);
     let firstBin = bins;
+    let lastBin = 0;
     for (let k = 1; k < bins; k += 1) {
         const f = (k * rate) / size;
         if (f < low || f > high)
@@ -139,10 +187,10 @@ function chordChromaPlan(rate, slug) {
         weight[k] = Math.pow(low / f, CHORD_SETTINGS.bassTilt);
         if (k < firstBin)
             firstBin = k;
+        lastBin = k;
     }
     const plan = {
-        rate, size, window: chordHann(size), firstBin, pitchClass, weight,
-        re: new Float64Array(size), im: new Float64Array(size),
+        rate, size, fft: chordRealFftPlan(size), firstBin, lastBin, pitchClass, weight, magnitude: new Float64Array(bins),
     };
     chordPlanCache[key] = plan;
     return plan;
@@ -154,23 +202,21 @@ function chordChromaPlan(rate, slug) {
  * perto de 0 num acorde.
  */
 function chordChromaFrame(data, start, plan, out) {
-    const { size, window, re, im, pitchClass, weight, firstBin } = plan;
-    for (let i = 0; i < size; i += 1) {
-        const index = start + i;
-        re[i] = index >= 0 && index < data.length ? data[index] * window[i] : 0;
-        im[i] = 0;
-    }
-    chordFft(re, im);
+    const { fft, pitchClass, weight, firstBin, lastBin } = plan;
+    if (lastBin < firstBin)
+        return 1;
+    chordRealSpectrum(data, start, fft, firstBin, lastBin, plan.magnitude);
+    const log = Math.log; // local: ver chordRealSpectrum
     let logSum = 0;
     let sum = 0;
     let count = 0;
-    for (let k = firstBin; k < size / 2; k += 1) {
+    for (let k = firstBin; k <= lastBin; k += 1) {
         const pc = pitchClass[k];
         if (pc < 0)
             continue;
-        const magnitude = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+        const magnitude = plan.magnitude[k];
         out[pc] += weight[k] * magnitude;
-        logSum += Math.log(magnitude + 1e-12);
+        logSum += log(magnitude + 1e-12);
         sum += magnitude;
         count += 1;
     }
@@ -283,18 +329,15 @@ function chordMedian(values) {
     const sorted = values.slice().sort((x, y) => x - y);
     return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
 }
-/** Magnitudes |X(k)| dos bins [k0, k1] do quadro centrado em `center` (amostra), com zeros fora do sinal. */
-function chordSpectrum(data, center, window, re, im, k0, k1, out) {
-    const size = window.length;
-    const start = center - size / 2;
-    for (let i = 0; i < size; i += 1) {
-        const index = start + i;
-        re[i] = index >= 0 && index < data.length ? data[index] * window[i] : 0;
-        im[i] = 0;
-    }
-    chordFft(re, im);
-    for (let k = k0; k <= k1; k += 1)
-        out[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+let chordSlopeWorkCache = null;
+function chordSlopeWork(bins) {
+    if (chordSlopeWorkCache && chordSlopeWorkCache.base.length >= bins)
+        return chordSlopeWorkCache;
+    chordSlopeWorkCache = {
+        previous: new Float64Array(bins), current: new Float64Array(bins),
+        base: new Float64Array(bins), mass: new Float64Array(bins), moment: new Float64Array(bins),
+    };
+    return chordSlopeWorkCache;
 }
 /**
  * Direção da batida: cada bin da faixa das fundamentais ganha um "instante de
@@ -312,23 +355,23 @@ function chordStrumSlope(data, rate, time) {
     const half = size / 2 / rate;
     const from = time - half; // primeiro quadro que já "vê" o ataque
     const to = time + S.directionSeconds + half;
-    const window = chordHann(size);
-    const re = new Float64Array(size);
-    const im = new Float64Array(size);
-    let previous = new Float64Array(k1 + 1);
-    let current = new Float64Array(k1 + 1);
-    const base = new Float64Array(k1 + 1);
-    const mass = new Float64Array(k1 + 1);
-    const moment = new Float64Array(k1 + 1);
+    const fft = chordRealFftPlan(size);
+    const work = chordSlopeWork(k1 + 1);
+    let { previous, current } = work;
+    const { base, mass, moment } = work;
+    base.fill(0);
+    mass.fill(0);
+    moment.fill(0);
     let baseCount = 0;
     let frames = 0;
     let first = true;
     for (let c = from - 6 * step; c <= to; c += step) {
-        chordSpectrum(data, Math.round(c * rate), window, re, im, k0, k1, current);
+        chordRealSpectrum(data, Math.round(c * rate) - size / 2, fft, k0, k1, current);
         if (!first) {
             const before = c < from;
             for (let k = k0; k <= k1; k += 1) {
-                const rise = Math.max(0, current[k] - previous[k]);
+                const change = current[k] - previous[k];
+                const rise = change > 0 ? change : 0;
                 if (before)
                     base[k] += rise;
                 else {
@@ -369,32 +412,59 @@ function chordStrumSlope(data, rate, time) {
     const slope = (sxy / sw - mx * (sy / sw)) / variance; // s por oitava
     return slope * S.directionSpanOctaves;
 }
-/** Ataques (fluxo espectral) e direção de cada batida. */
-function detectStrums(samples, sampleRate, slug) {
+/**
+ * decimate (pitch.ts) em blocos, para poder ceder a vez entre eles. Cada bloco
+ * começa 2·fator amostras antes (aquecimento das duas médias móveis) e as
+ * 2 primeiras saídas dele são descartadas: o resultado é o mesmo de uma chamada só.
+ */
+function* chordDecimateSteps(samples, factor, share) {
+    if (factor <= 1)
+        return samples;
+    const out = new Float32Array(Math.floor(samples.length / factor));
+    const chunk = factor * 65536;
+    for (let begin = 0; begin < samples.length; begin += chunk) {
+        const from = Math.max(0, begin - 2 * factor);
+        const piece = decimate(samples.subarray(from, Math.min(samples.length, begin + chunk)), factor);
+        const skip = (begin - from) / factor;
+        out.set(piece.subarray(skip), begin / factor);
+        yield share * Math.min(1, (begin + chunk) / samples.length);
+    }
+    return out;
+}
+/**
+ * Todo o trabalho de detectStrums, como gerador: cede o progresso (0–1) a cada
+ * bloco de quadros e a cada batida, e devolve as batidas no fim. A versão
+ * síncrona e a assíncrona rodam este mesmo código, então o resultado é idêntico.
+ */
+function* chordStrumSteps(samples, sampleRate, slug) {
     const S = CHORD_SETTINGS;
     const factor = chordDecimation(sampleRate, S.fluxRate);
-    const data = decimate(samples, factor);
+    const data = yield* chordDecimateSteps(samples, factor, 0.05);
     const rate = sampleRate / factor;
     const size = S.fluxWindow;
     const hop = S.fluxHop;
     if (data.length < size)
         return [];
+    const strummed = slug !== "piano" && slug !== "ukulele";
+    const fluxShare = strummed ? 0.6 : 1; // fração do progresso gasta no fluxo
     // 1) Fluxo espectral: soma das subidas de magnitude, quadro a quadro, com peso
     //    ∝ frequência (o ataque da palheta é agudo; o batimento entre cordas que
     //    ainda soam é grave e geraria picos falsos).
-    const window = chordHann(size);
-    const re = new Float64Array(size);
-    const im = new Float64Array(size);
-    let previous = new Float64Array(size / 2);
-    let current = new Float64Array(size / 2);
+    const fft = chordRealFftPlan(size);
+    const bins = size / 2;
+    const binWeight = new Float64Array(bins);
+    for (let k = 1; k < bins; k += 1)
+        binWeight[k] = (2 / size) * ((k * rate) / size / 1000); // magnitude ≈ amplitude, × f/1 kHz
+    let previous = new Float64Array(bins);
+    let current = new Float64Array(bins);
     const flux = [];
     const centers = [];
-    const scale = 2 / size; // magnitude ≈ amplitude de uma senoide
+    const totalFrames = Math.floor((data.length - size / 2) / hop) + 1;
     for (let center = 0; center + size / 2 <= data.length; center += hop) {
-        chordSpectrum(data, center, window, re, im, 1, size / 2 - 1, current);
+        chordRealSpectrum(data, center - size / 2, fft, 1, bins - 1, current);
         let value = 0;
-        for (let k = 1; k < size / 2; k += 1) {
-            current[k] *= scale * ((k * rate) / size / 1000);
+        for (let k = 1; k < bins; k += 1) {
+            current[k] *= binWeight[k];
             const rise = current[k] - previous[k];
             if (rise > 0)
                 value += rise;
@@ -404,6 +474,8 @@ function detectStrums(samples, sampleRate, slug) {
         const swap = previous;
         previous = current;
         current = swap;
+        if (flux.length % 128 === 0)
+            yield 0.05 + ((fluxShare - 0.05) * flux.length) / totalFrames;
     }
     // 2) Picos acima do limiar adaptativo, com período refratário.
     const radius = Math.max(1, Math.round(((S.fluxMedianSeconds / 2) * rate) / hop));
@@ -411,6 +483,8 @@ function detectStrums(samples, sampleRate, slug) {
     const peaks = [];
     const refractory = Math.round((S.refractorySeconds * rate) / hop);
     for (let k = 1; k < flux.length - 1; k += 1) {
+        if (k % 2048 === 0)
+            yield fluxShare;
         if (!(flux[k] > flux[k - 1] && flux[k] >= flux[k + 1]))
             continue;
         const median = chordMedian(flux.slice(Math.max(0, k - radius), k + radius + 1));
@@ -457,12 +531,12 @@ function detectStrums(samples, sampleRate, slug) {
     });
     if (!attacks.length)
         return [];
-    // 5) Direção (só violão e guitarra).
-    // Piano não tem direção; no ukulele (afinação reentrante G4 C4 E4 A4) a ordem
-    // das cordas não segue a altura, então a direção não é confiável.
-    const strummed = slug !== "piano" && slug !== "ukulele";
+    // 5) Direção (só violão e guitarra): no piano não existe; no ukulele (afinação
+    //    reentrante G4 C4 E4 A4) a ordem das cordas não segue a altura.
     const tallest = chordMax(attacks.map(({ peak }) => peak.height));
-    return attacks.map(({ peak, time }) => {
+    const strums = [];
+    for (let i = 0; i < attacks.length; i += 1) {
+        const { peak, time } = attacks[i];
         let direction = null;
         let directionConfidence = 0;
         const delta = strummed ? chordStrumSlope(data, rate, time) : null;
@@ -470,8 +544,37 @@ function detectStrums(samples, sampleRate, slug) {
             direction = delta > 0 ? "down" : "up";
             directionConfidence = Math.min(1, Math.abs(delta) / S.directionFullSeconds);
         }
-        return { time, strength: peak.height / tallest, direction, directionConfidence };
-    });
+        strums.push({ time, strength: peak.height / tallest, direction, directionConfidence });
+        if (strummed)
+            yield fluxShare + ((1 - fluxShare) * (i + 1)) / attacks.length;
+    }
+    return strums;
+}
+/** Ataques (fluxo espectral) e direção de cada batida. */
+function detectStrums(samples, sampleRate, slug) {
+    const steps = chordStrumSteps(samples, sampleRate, slug);
+    let step = steps.next();
+    while (!step.done)
+        step = steps.next();
+    return step.value;
+}
+/** Igual a detectStrums, mas cede a vez à tela a cada ~30 ms e informa o progresso (0–1). */
+async function detectStrumsAsync(samples, sampleRate, slug, onProgress) {
+    const steps = chordStrumSteps(samples, sampleRate, slug);
+    let sliceStart = Date.now();
+    let step = steps.next();
+    while (!step.done) {
+        if (Date.now() - sliceStart >= CHORD_SETTINGS.asyncSliceMs) {
+            if (onProgress)
+                onProgress(Math.min(1, step.value));
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            sliceStart = Date.now();
+        }
+        step = steps.next();
+    }
+    if (onProgress)
+        onProgress(1);
+    return step.value;
 }
 function chordPrepare(samples, sampleRate, slug) {
     const factor = chordDecimation(sampleRate, CHORD_SETTINGS.chromaRate);
