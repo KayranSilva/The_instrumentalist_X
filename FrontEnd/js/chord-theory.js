@@ -126,7 +126,9 @@ function validateChordSpec(kind, spec) {
         if (sequence.length > MAX_FREE_CHORDS)
             return `Use no máximo ${MAX_FREE_CHORDS} acordes.`;
         for (const chord of sequence) {
-            if (typeof chord !== "string" || !CHORD_NAME_PATTERN.test(chord))
+            if (typeof chord !== "string")
+                return "Acorde inválido.";
+            if (!CHORD_NAME_PATTERN.test(chord))
                 return `Acorde inválido: ${chord}.`;
         }
         return null;
@@ -137,6 +139,8 @@ function validateChordSpec(kind, spec) {
     if (!Array.isArray(song.levels) || song.levels.length < 1)
         return "Escolha pelo menos um nível.";
     for (const level of song.levels) {
+        if (typeof level !== "string")
+            return "Nível inválido.";
         if (CHORD_LEVELS.indexOf(level) < 0)
             return `Nível inválido: ${level}.`;
     }
@@ -147,9 +151,10 @@ function validateChordSpec(kind, spec) {
         return "Informe pelo menos 1 acorde.";
     let total = 0;
     for (const bar of song.bars) {
-        if (!bar || typeof bar.chord !== "string" || !CHORD_NAME_PATTERN.test(bar.chord)) {
-            return `Acorde inválido: ${bar && bar.chord}.`;
-        }
+        if (!bar || typeof bar.chord !== "string")
+            return "Acorde inválido.";
+        if (!CHORD_NAME_PATTERN.test(bar.chord))
+            return `Acorde inválido: ${bar.chord}.`;
         if (!Number.isInteger(bar.bars) || bar.bars < 1)
             return `Quantidade de compassos inválida em ${bar.chord}.`;
         if (bar.pattern !== undefined) {

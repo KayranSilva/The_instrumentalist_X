@@ -139,7 +139,8 @@ function validateChordSpec(kind: ExerciseKind, spec: unknown): string | null {
     if (!Array.isArray(sequence) || sequence.length < 1) return "Informe pelo menos 1 acorde.";
     if (sequence.length > MAX_FREE_CHORDS) return `Use no máximo ${MAX_FREE_CHORDS} acordes.`;
     for (const chord of sequence) {
-      if (typeof chord !== "string" || !CHORD_NAME_PATTERN.test(chord)) return `Acorde inválido: ${chord}.`;
+      if (typeof chord !== "string") return "Acorde inválido.";
+      if (!CHORD_NAME_PATTERN.test(chord)) return `Acorde inválido: ${chord}.`;
     }
     return null;
   }
@@ -148,6 +149,7 @@ function validateChordSpec(kind: ExerciseKind, spec: unknown): string | null {
   if (song.meter !== "4/4" && song.meter !== "3/4") return "O compasso deve ser 4/4 ou 3/4.";
   if (!Array.isArray(song.levels) || song.levels.length < 1) return "Escolha pelo menos um nível.";
   for (const level of song.levels) {
+    if (typeof level !== "string") return "Nível inválido.";
     if (CHORD_LEVELS.indexOf(level) < 0) return `Nível inválido: ${level}.`;
   }
   const defaultError = patternError(song.pattern, song.meter, "A batida");
@@ -155,9 +157,8 @@ function validateChordSpec(kind: ExerciseKind, spec: unknown): string | null {
   if (!Array.isArray(song.bars) || song.bars.length < 1) return "Informe pelo menos 1 acorde.";
   let total = 0;
   for (const bar of song.bars) {
-    if (!bar || typeof bar.chord !== "string" || !CHORD_NAME_PATTERN.test(bar.chord)) {
-      return `Acorde inválido: ${bar && bar.chord}.`;
-    }
+    if (!bar || typeof bar.chord !== "string") return "Acorde inválido.";
+    if (!CHORD_NAME_PATTERN.test(bar.chord)) return `Acorde inválido: ${bar.chord}.`;
     if (!Number.isInteger(bar.bars) || bar.bars < 1) return `Quantidade de compassos inválida em ${bar.chord}.`;
     if (bar.pattern !== undefined) {
       const barError = patternError(bar.pattern, song.meter, `A batida de ${bar.chord}`);

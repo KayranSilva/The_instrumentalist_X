@@ -80,3 +80,23 @@ test("validateChordSpec", () => {
   assert.ok(T.validateChordSpec("notes", {}));
   assert.ok(T.validateChordSpec("chords_free", null));
 });
+
+test("validateChordSpec rejeita entradas malformadas", () => {
+  const song = (over) => ({ meter: "4/4", levels: ["facil"], pattern: "D-DU-UDU", bars: [{ chord: "G", bars: 2 }], ...over });
+  const bad = (spec, re) => {
+    const msg = T.validateChordSpec("chords_song", spec);
+    assert.ok(msg);
+    if (re) assert.match(msg, re);
+  };
+  bad(song({ pattern: "D-DU-UDX" }));
+  bad(song({ pattern: "d-du-udu" }));
+  bad(song({ bars: [{ chord: "G", bars: 1.5 }] }));
+  bad(song({ bars: [{ chord: "G", bars: 0 }] }));
+  bad(song({ bars: "G" }));
+  bad(song({ bars: [{ chord: 5, bars: 1 }] }));
+  bad(song({ levels: [3] }));
+  bad(song({ meter: "3/4", pattern: "D-DU-U", bars: [{ chord: "G", bars: 1, pattern: "D-DU-UDU" }] }));
+  bad(song({ bars: [{ chord: "G", bars: 101 }, { chord: "C", bars: 100 }] }), /200/);
+  assert.ok(T.validateChordSpec("chords_free", { sequence: "C Am" }));
+  assert.equal(T.validateChordSpec("chords_free", { sequence: [5] }), "Acorde inválido.");
+});
