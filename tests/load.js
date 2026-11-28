@@ -7,7 +7,7 @@ const vm = require("vm");
 function load(names, exportsExpression) {
   const context = vm.createContext({ setTimeout });
   names.forEach((name) => {
-    const file = path.join(__dirname, "..", "FrontEnd", `${name}.js`);
+    const file = path.join(__dirname, "..", "FrontEnd", "js", `${name}.js`);
     vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
   });
   return vm.runInContext(`(${exportsExpression})`, context);

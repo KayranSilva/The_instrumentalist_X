@@ -35,13 +35,13 @@
 
     <!-- ===== Antes ===== -->
     <div id="setupView">
-      <div class="step">
+      <div class="step" id="difficultyStep">
         <h2>1. Escolha a dificuldade</h2>
         <div class="segmented" role="radiogroup" aria-label="Dificuldade" id="difficulty"></div>
       </div>
 
       <div class="step">
-        <h2>2. Conheça o exercício</h2>
+        <h2 id="exerciseStepTitle">2. Conheça o exercício</h2>
         <div class="chips" id="setupChips" aria-label="Notas do exercício"></div>
         <div class="row">
           <button class="btn-secondary" type="button" id="listenButton">▶ Ouvir exemplo</button>
@@ -50,7 +50,7 @@
       </div>
 
       <div class="step">
-        <h2>3. Teste o microfone</h2>
+        <h2 id="micStepTitle">3. Teste o microfone</h2>
         <p class="tip">🎧 Use fone de ouvido: assim o metrônomo não se mistura com o seu instrumento.</p>
         <div class="mic-test">
           <button class="btn-secondary" type="button" id="micTestButton">🎤 Testar microfone</button>
@@ -73,26 +73,34 @@
 
     <!-- ===== Analisando ===== -->
     <div id="analyzingView" hidden>
-      <p class="center muted">Analisando sua execução…</p>
+      <p class="center muted" id="analyzingText">Analisando sua execução…</p>
     </div>
 
     <!-- ===== Depois ===== -->
     <div id="reportView" hidden>
-      <div class="score-grid">
-        <article class="score"><span>Notas certas</span><strong id="scoreCorrect"></strong><small id="scoreCorrectDetail"></small></article>
-        <article class="score score--alt"><span>No tempo</span><strong id="scoreOnTime"></strong><small id="scoreOnTimeDetail"></small></article>
+      <div class="score-grid" id="scoreGrid">
+        <article class="score"><span id="scoreCorrectLabel">Notas certas</span><strong id="scoreCorrect"></strong><small id="scoreCorrectDetail"></small></article>
+        <article class="score score--alt" id="scoreOnTimeCard"><span id="scoreOnTimeLabel">No tempo</span><strong id="scoreOnTime"></strong><small id="scoreOnTimeDetail"></small></article>
       </div>
       <p class="main-tip" id="mainTip"></p>
       <div class="notices" id="notices"></div>
 
-      <h2>Nota a nota</h2>
+      <h2 id="reportChipsTitle">Nota a nota</h2>
       <div class="chips" id="reportChips"></div>
-      <ul class="legend" aria-label="Legenda">
+      <ul class="legend" id="noteLegend" aria-label="Legenda">
         <li><i class="dot dot--ok"></i>Certa e no tempo</li>
         <li><i class="dot dot--octave"></i>Oitava diferente</li>
         <li><i class="dot dot--timing"></i>Fora do tempo</li>
         <li><i class="dot dot--wrong"></i>Errada</li>
         <li><i class="dot dot--missing"></i>Faltou</li>
+      </ul>
+      <ul class="legend" id="chordLegend" aria-label="Legenda" hidden>
+        <li><i class="dot dot--ok"></i>Acorde certo</li>
+        <li><i class="dot dot--wrong"></i>Acorde errado</li>
+        <li><i class="dot dot--missing"></i>Faltou</li>
+        <li class="legend-song"><i class="strum strum--ok">↓</i> Batida no tempo</li>
+        <li class="legend-song"><i class="strum strum--timing">↓</i> Batida fora do tempo</li>
+        <li class="legend-song"><i class="strum strum--missing">↓</i> Batida faltou</li>
       </ul>
 
       <div id="problemsBlock">
@@ -111,6 +119,9 @@
 <script src="js/session.js"></script>
 <script src="js/pitch.js"></script>
 <script src="js/exercise-score.js"></script>
+<script src="js/chord-theory.js"></script>
+<script src="js/chord.js"></script>
+<script src="js/chord-score.js"></script>
 <script src="js/metronome.js"></script>
 <script src="js/practice.js"></script>
 </body>

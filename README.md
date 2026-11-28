@@ -1,5 +1,55 @@
 # The Instrumentalist X
 
+Plataforma de aulas de música (site + app mobile) com prática por microfone: o aluno toca e recebe um relatório do que acertou, errou e precisa melhorar.
+
+## Passo a passo rápido
+
+### 1. Preparar (uma vez)
+
+1. Instale **Python 3.10+** e **Node.js 18+**.
+2. Na raiz do projeto, copie `.env.example` para `.env` e preencha `SUPABASE_URL` e `SUPABASE_ANON_KEY` (Supabase → Project Settings → API).
+3. No **SQL Editor** do Supabase, rode **todas** as migrations de `supabase/migrations/` em ordem de nome (lista completa em [Configuração](#configuração-supabase)). A última, `20261128000000_lesson_exercises_chords.sql`, é obrigatória para esta versão.
+4. Crie seu usuário em Authentication → Users e promova-o a admin (SQL na seção [Configuração](#configuração-supabase), passo 5).
+5. Instale e compile o frontend:
+   ```bash
+   npm install
+   npm run build
+   ```
+
+### 2. Rodar
+
+```bash
+python BackEnd/login.py
+```
+
+Abra **http://localhost:8001** no Chrome ou Firefox. O microfone só funciona em `localhost` ou `https`. Use fone de ouvido para o metrônomo não vazar na gravação.
+
+### 3. Professor: criar um exercício
+
+1. Entre com a conta admin/professor e vá ao painel.
+2. Crie uma **Aula** (arquivo de vídeo/áudio ou link), escolha o instrumento e marque **Exercício com reconhecimento de áudio**.
+3. Em **Tipo de exercício**, escolha:
+   - **Notas:** digite as notas (ex.: `C4 D4 E4 F4 G4 A4 B4 C5`) ou clique em **Analisar notas** para o site sugerir a partir do áudio.
+   - **Acordes — sequência livre** (violão, guitarra, ukulele, piano): digite os acordes na ordem, ex.: `C G Am F`.
+   - **Acordes — música:** escolha o compasso (4/4 ou 3/4), monte a batida clicando nas casas (↓ ↑ ·), marque os níveis oferecidos e digite os acordes por compasso, ex.: `G*2 C D` (G por 2 compassos, depois C e D).
+4. Clique em **▶ Ouvir** para conferir o gabarito e salve a aula como **publicada**.
+
+### 4. Aluno: praticar
+
+1. Entre como aluno (ou use a área do aluno com a conta admin), abra a aula e clique em **🎤 Praticar com microfone**.
+2. Faça o **teste de microfone**: ele mostra a nota ou o acorde que está ouvindo.
+3. Pratique:
+   - **Notas e Acordes — música:** escolha o nível (Fácil 60, Médio 120, Difícil 180 BPM), ouça o exemplo, espere a contagem e toque seguindo o metrônomo.
+   - **Acordes — sequência livre:** clique em Começar e toque os acordes na ordem, no seu ritmo. Termine com **Parar** (ou a gravação para sozinha após ~4 s de silêncio).
+4. Leia o relatório: acertos, tempo, avisos e uma dica. Uma prática válida rende XP (+5, com +3 de bônus para execução precisa; até 30 XP por dia).
+
+### 5. Testes automáticos
+
+```bash
+npm test          # detecção e avaliação de notas e acordes (Node)
+npm run test:py   # validação do backend (Python)
+```
+
 ## Configuração (Supabase)
 
 O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer coisa:
@@ -18,8 +68,10 @@ O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer co
    - `supabase/migrations/20261018000000_security_progress_and_admin.sql` (segurança, progresso/XP e gestão de usuários)
    - `supabase/migrations/20261018000100_community.sql` e `supabase/migrations/20261019000100_community_hardening.sql` (comunidade)
    - `supabase/migrations/20261107000000_lesson_exercises.sql` (exercícios com reconhecimento de áudio)
+   - `supabase/migrations/20261128000000_lesson_exercises_chords.sql` (exercícios de acordes; testes do backend: `npm run test:py`). **Aplique esta migration antes de publicar esta versão:** o backend agora lê as colunas `kind` e `chords` de `lesson_exercises`, e sem elas nem os exercícios de notas antigos carregam.
    - `20261108000000_plans_and_simulated_payments.sql`
    - `20261108000100_cancel_subscription.sql`
+   - `20261109000000_practice_xp.sql` (XP da prática com microfone)
 
 3. (Opcional) Rode `supabase/seed.sql` para ter aulas de exemplo em todos os instrumentos.
 
@@ -41,7 +93,7 @@ Sobe em `http://localhost:8001` (abre direto no login), serve o frontend estáti
 
 ## Frontend
 
-Os scripts ficam em `FrontEnd/src` como TypeScript (sem bundler — cada arquivo compila para o `.js` de mesmo nome usado pelo HTML). `session.ts` é compartilhado por todas as páginas (sessão, renovação automática do token, chamadas à API) e precisa ser carregado antes dos demais. **Depois de editar qualquer `.ts`, rode `npm run build`** — o navegador só lê os `.js`.
+Os scripts ficam em `FrontEnd/src` como TypeScript (sem bundler — cada arquivo compila para `FrontEnd/js/<nome>.js`, usado pelo HTML). `session.ts` é compartilhado por todas as páginas (sessão, renovação automática do token, chamadas à API) e precisa ser carregado antes dos demais. **Depois de editar qualquer `.ts`, rode `npm run build`** — o navegador só lê os `.js`.
 
 ```bash
 npm install
@@ -66,7 +118,7 @@ Acesse pelo login com uma conta `admin`/`teacher`. O painel publica, edita (incl
 
 ## Aula com reconhecimento de áudio (versão de testes)
 
-Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-design.md`. Só no site (o app mostra a aula normalmente) e sem ligação com XP: nada da prática é salvo.
+Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-design.md`. Só no site (o app mostra a aula normalmente). O áudio não é enviado nem guardado; ao fim da prática, só as porcentagens vão para o banco para calcular o XP (migration `20261109000000_practice_xp.sql`).
 
 - **Professor** (painel → formulário de *Aula*): marque **Exercício com reconhecimento de áudio**. Clique em **Analisar notas** para o site sugerir as notas a partir do arquivo da aula (ou de um áudio de referência, obrigatório quando a aula usa link do YouTube/Vimeo). Revise as fichas (clique troca a nota, `×` apaga, `+` insere; a ficha mostra o segundo em que a nota apareceu e faz a pré-visualização pular para lá), ou digite as notas no campo de texto, ex.: `C4 D4 E4 F4 G4 A4 B4 C5`. **▶ Ouvir** toca o gabarito a 60 BPM. Salvar a aula salva o gabarito; desmarcar a caixa remove o exercício. Não disponível para bateria e composição.
 - **Aluno**: no player da aula aparece **🎤 Praticar com microfone** (`practice.html?id=<aula>`). Escolha Fácil (60 BPM), Médio (120) ou Difícil (180), ouça o exemplo, teste o microfone e toque uma nota por clique depois da contagem de 4. O relatório mostra notas certas, no tempo, tendência de adiantar/atrasar, oitava diferente (não é erro), problemas nota a nota e uma dica.
@@ -78,9 +130,24 @@ Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-
 2. No painel, crie uma **Aula** de violão/guitarra/piano (arquivo ou link), marque o exercício e digite `C4 D4 E4 F4 G4 A4 B4 C5` (ou envie um áudio seu tocando a escala e clique em **Analisar notas**). Publique.
 3. Entre como aluno (ou use a área do aluno), abra a aula e clique em **Praticar com microfone**. Comece pelo Fácil. No violão/guitarra, o C4 é o Dó da 1ª casa da 2ª corda — se tocar a escala uma oitava abaixo (C3, 3ª casa da 5ª corda), o relatório só avisa da oitava.
 
+## Exercícios de acordes
+
+Design em `docs/superpowers/specs/2026-11-28-reconhecimento-acordes-design.md`. Disponível para violão, guitarra, ukulele e piano; exige a migration `20261128000000_lesson_exercises_chords.sql`.
+
+- **Professor** (painel → *Aula* → **Exercício com reconhecimento de áudio** → *Tipo de exercício*):
+  - **Acordes — sequência livre:** a lista de acordes na ordem, sem andamento. Digite no campo de texto, ex.: `C Am F G` (bemol é aceito e convertido: `Bb` → `A#`), ou edite as fichas (tônica + qualidade: maior, m, 7, m7, maj7, sus2, sus4, dim, aug).
+  - **Acordes — música:** escolha o compasso (4/4 ou 3/4), os níveis oferecidos (padrão: Fácil e Médio) e a batida em colcheias (clique nas casas para alternar ↓ ↑ ·). Os acordes vão um por compasso; `G*2 C D` = G por 2 compassos, depois C e D. Cada trecho pode ter a própria batida (**Outra batida neste trecho**).
+  - **Analisar acordes** sugere os acordes a partir do arquivo da aula ou de um áudio de referência (opcional nos exercícios de acordes, só necessário para analisar). A análise sugere **só os acordes**, nunca a batida: revise o resultado. **▶ Ouvir** toca o gabarito.
+- **Aluno** (`practice.html?id=<aula>`, botão **🎤 Praticar com microfone**):
+  - O teste de microfone mostra o acorde ouvido (“Ouvindo: G ✓”).
+  - **Sequência livre:** sem nível nem metrônomo. Clique em Começar e toque os acordes na ordem, no seu ritmo; a ficha marcada avança de forma aproximada a cada ataque. A gravação termina com **Parar**, depois de ~4 s de silêncio (contados só depois que o aluno começou a tocar; se nada for tocado em 15 s, para com relatório 0%) ou em 3 minutos. O relatório mostra % de acordes certos, acorde a acorde (certo/errado/faltou), acordes a mais (não descontam) e avisos de notas que não soaram.
+  - **Música:** escolha o nível, ouça o exemplo, conte 1 compasso e toque com o metrônomo seguindo a batida de cada compasso. O relatório mostra % de acordes certos (por compasso), % de batidas no tempo, tendência de adiantar/atrasar, avisos de troca tarde e de direção, problemas por compasso e a batida de cada compasso colorida (no tempo / fora do tempo / faltou).
+  - XP como no exercício de notas: `accuracy_percent` = % de acordes certos; `on_time_percent` = % de batidas no tempo (música) ou igual à de acordes (sequência livre).
+- **Limitações:** a direção da batida (↓/↑) é uma estimativa e só gera aviso, nunca baixa a nota (no ukulele, com a corda Sol reentrante, ela não é avaliada); a nota que não soou também é só aviso; acordes com as mesmas notas principais (C × Cmaj7, Am × C6) podem se confundir; ataques suaves (ukulele de náilon) podem passar sem ser detectados. Use fone de ouvido. Os parâmetros da detecção ficam em `CHORD_SETTINGS` (`FrontEnd/src/chord.ts`).
+
 ## Comunidade
 
-A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela reutiliza a autenticação de `FrontEnd/src/session.ts` (compilada para `FrontEnd/session.js`) e a API Python existente, sem adicionar frameworks ou dependências.
+A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela reutiliza a autenticação de `FrontEnd/src/session.ts` (compilada para `FrontEnd/js/session.js`) e a API Python existente, sem adicionar frameworks ou dependências.
 
 ### Funcionalidades incluídas
 
@@ -97,13 +164,13 @@ A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela 
 1. Faça uma cópia de segurança do projeto atual e extraia o ZIP de atualização mantendo a pasta `The_Musicalist-fresh` como raiz do projeto.
 2. Copie `.env.example` para `.env` e configure `SUPABASE_URL` e `SUPABASE_ANON_KEY`. Não compartilhe nem versione o `.env`.
 3. No painel Supabase, abra **SQL Editor** e execute `supabase/migrations/20261018000100_community.sql`, depois de todas as migrations anteriores listadas acima. A migration cria as tabelas sociais e as políticas RLS necessárias.
-4. Na pasta raiz, execute `npm install` e `npm run build` para compilar os arquivos TypeScript existentes. A página da comunidade usa `community.js` diretamente e não requer compilação adicional.
+4. Na pasta raiz, execute `npm install` e `npm run build` para compilar os arquivos TypeScript existentes. A página da comunidade usa `FrontEnd/js/community.js` diretamente e não requer compilação adicional.
 5. Inicie o servidor existente com `python BackEnd/login.py` (Python 3.10+ recomendado) e abra `http://localhost:8001/community.html` após fazer login. Os links **Comunidade** e **Meu perfil** estão na navegação da home. Na Comunidade, selecione um membro para abrir o perfil dele.
 6. Para validar: crie uma publicação, curta e comente; siga outro perfil; crie um grupo, participe e envie uma mensagem; entre com conta `teacher` ou `admin` para publicar um informe oficial.
 
 ### Arquivos adicionados/modificados
 
-- **Novos:** `BackEnd/community.py`, `FrontEnd/community.html`, `FrontEnd/community.css`, `FrontEnd/community-theme.css`, `FrontEnd/community.js`, `FrontEnd/profile.html`, `FrontEnd/profile.js`, `supabase/migrations/20261018000100_community.sql`, `.env.example`.
+- **Novos:** `BackEnd/community.py`, `FrontEnd/community.html`, `FrontEnd/css/community.css`, `FrontEnd/css/community-theme.css`, `FrontEnd/js/community.js`, `FrontEnd/profile.html`, `FrontEnd/js/profile.js`, `supabase/migrations/20261018000100_community.sql`, `.env.example`.
 - **Modificados:** `BackEnd/login.py`, `FrontEnd/home.html`, `README.md`.
 - Os caminhos existentes foram preservados. Este pacote contém uma cópia de trabalho do projeto sem `.git`, caches Python ou `.env`; não contém credenciais e não deve ser tratado como backup de configurações locais.
 

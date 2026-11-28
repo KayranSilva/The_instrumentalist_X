@@ -50,7 +50,7 @@ function octaveWord(shift: number): string {
 }
 
 /** Trecho de até 4 notas com mais problemas, como "3–6" (1-based). */
-function worstStretch(results: NoteResult[], isProblem: (result: NoteResult) => boolean): string {
+function worstStretch<T>(results: T[], isProblem: (result: T) => boolean): string {
   const size = Math.min(4, results.length);
   let bestStart = 0;
   let bestCount = -1;

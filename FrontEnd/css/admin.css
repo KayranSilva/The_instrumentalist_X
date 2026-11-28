@@ -80,6 +80,18 @@
 .note-editor{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 12px;padding:9px 10px;border-radius:6px;background:#f4f1fb;font-size:12px}
 .note-editor select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--white);font-size:12px}
 .exercise-pill{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:20px;background:#e8defb;color:var(--green);font-size:10px;font-weight:700;vertical-align:middle}
+.chord-levels{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 0;font-size:13px;color:#443b59}
+.chord-levels label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chord-levels input{width:15px;height:15px;accent-color:#4c2e8a}
+.field span small{color:var(--muted);font-weight:500}
+.strum-grid{display:flex;flex-wrap:wrap;gap:4px}
+.strum-slot{width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--green);font-size:16px;font-weight:700}
+.strum-slot:hover{border-color:#7b4fe0}
+.strum-slot.is-rest{background:#f4f1fb;color:#9b91ad}
+.note-editor .strum-grid{flex-basis:100%}
+.chord-bars{display:inline-flex;align-items:center;gap:5px}
+.chord-bars input{width:56px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--white);font-size:12px}
+.field .chord-text-error{color:#b04b37}
 
 /* ===== Planos e pagamentos simulados ===== */
 .content-symbol.plan{font:700 13px "DM Sans",sans-serif}
