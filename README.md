@@ -1,5 +1,55 @@
 # The Instrumentalist X
 
+Plataforma de aulas de música (site + app mobile) com prática por microfone: o aluno toca e recebe um relatório do que acertou, errou e precisa melhorar.
+
+## Passo a passo rápido
+
+### 1. Preparar (uma vez)
+
+1. Instale **Python 3.10+** e **Node.js 18+**.
+2. Na raiz do projeto, copie `.env.example` para `.env` e preencha `SUPABASE_URL` e `SUPABASE_ANON_KEY` (Supabase → Project Settings → API).
+3. No **SQL Editor** do Supabase, rode **todas** as migrations de `supabase/migrations/` em ordem de nome (lista completa em [Configuração](#configuração-supabase)). A última, `20261128000000_lesson_exercises_chords.sql`, é obrigatória para esta versão.
+4. Crie seu usuário em Authentication → Users e promova-o a admin (SQL na seção [Configuração](#configuração-supabase), passo 5).
+5. Instale e compile o frontend:
+   ```bash
+   npm install
+   npm run build
+   ```
+
+### 2. Rodar
+
+```bash
+python BackEnd/login.py
+```
+
+Abra **http://localhost:8001** no Chrome ou Firefox. O microfone só funciona em `localhost` ou `https`. Use fone de ouvido para o metrônomo não vazar na gravação.
+
+### 3. Professor: criar um exercício
+
+1. Entre com a conta admin/professor e vá ao painel.
+2. Crie uma **Aula** (arquivo de vídeo/áudio ou link), escolha o instrumento e marque **Exercício com reconhecimento de áudio**.
+3. Em **Tipo de exercício**, escolha:
+   - **Notas:** digite as notas (ex.: `C4 D4 E4 F4 G4 A4 B4 C5`) ou clique em **Analisar notas** para o site sugerir a partir do áudio.
+   - **Acordes — sequência livre** (violão, guitarra, ukulele, piano): digite os acordes na ordem, ex.: `C G Am F`.
+   - **Acordes — música:** escolha o compasso (4/4 ou 3/4), monte a batida clicando nas casas (↓ ↑ ·), marque os níveis oferecidos e digite os acordes por compasso, ex.: `G*2 C D` (G por 2 compassos, depois C e D).
+4. Clique em **▶ Ouvir** para conferir o gabarito e salve a aula como **publicada**.
+
+### 4. Aluno: praticar
+
+1. Entre como aluno (ou use a área do aluno com a conta admin), abra a aula e clique em **🎤 Praticar com microfone**.
+2. Faça o **teste de microfone**: ele mostra a nota ou o acorde que está ouvindo.
+3. Pratique:
+   - **Notas e Acordes — música:** escolha o nível (Fácil 60, Médio 120, Difícil 180 BPM), ouça o exemplo, espere a contagem e toque seguindo o metrônomo.
+   - **Acordes — sequência livre:** clique em Começar e toque os acordes na ordem, no seu ritmo. Termine com **Parar** (ou a gravação para sozinha após ~4 s de silêncio).
+4. Leia o relatório: acertos, tempo, avisos e uma dica. Uma prática válida rende XP (+5, com +3 de bônus para execução precisa; até 30 XP por dia).
+
+### 5. Testes automáticos
+
+```bash
+npm test          # detecção e avaliação de notas e acordes (Node)
+npm run test:py   # validação do backend (Python)
+```
+
 ## Configuração (Supabase)
 
 O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer coisa:
@@ -21,6 +71,7 @@ O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer co
    - `supabase/migrations/20261128000000_lesson_exercises_chords.sql` (exercícios de acordes; testes do backend: `npm run test:py`). **Aplique esta migration antes de publicar esta versão:** o backend agora lê as colunas `kind` e `chords` de `lesson_exercises`, e sem elas nem os exercícios de notas antigos carregam.
    - `20261108000000_plans_and_simulated_payments.sql`
    - `20261108000100_cancel_subscription.sql`
+   - `20261109000000_practice_xp.sql` (XP da prática com microfone)
 
 3. (Opcional) Rode `supabase/seed.sql` para ter aulas de exemplo em todos os instrumentos.
 
@@ -67,7 +118,7 @@ Acesse pelo login com uma conta `admin`/`teacher`. O painel publica, edita (incl
 
 ## Aula com reconhecimento de áudio (versão de testes)
 
-Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-design.md`. Só no site (o app mostra a aula normalmente) e sem ligação com XP: nada da prática é salvo.
+Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-design.md`. Só no site (o app mostra a aula normalmente). O áudio não é enviado nem guardado; ao fim da prática, só as porcentagens vão para o banco para calcular o XP (migration `20261109000000_practice_xp.sql`).
 
 - **Professor** (painel → formulário de *Aula*): marque **Exercício com reconhecimento de áudio**. Clique em **Analisar notas** para o site sugerir as notas a partir do arquivo da aula (ou de um áudio de referência, obrigatório quando a aula usa link do YouTube/Vimeo). Revise as fichas (clique troca a nota, `×` apaga, `+` insere; a ficha mostra o segundo em que a nota apareceu e faz a pré-visualização pular para lá), ou digite as notas no campo de texto, ex.: `C4 D4 E4 F4 G4 A4 B4 C5`. **▶ Ouvir** toca o gabarito a 60 BPM. Salvar a aula salva o gabarito; desmarcar a caixa remove o exercício. Não disponível para bateria e composição.
 - **Aluno**: no player da aula aparece **🎤 Praticar com microfone** (`practice.html?id=<aula>`). Escolha Fácil (60 BPM), Médio (120) ou Difícil (180), ouça o exemplo, teste o microfone e toque uma nota por clique depois da contagem de 4. O relatório mostra notas certas, no tempo, tendência de adiantar/atrasar, oitava diferente (não é erro), problemas nota a nota e uma dica.
