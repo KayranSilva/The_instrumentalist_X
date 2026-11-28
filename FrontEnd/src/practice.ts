@@ -454,7 +454,8 @@
   // ---------- Exercícios de acordes ----------
   const FREE_TEXT = "Toque os acordes na ordem, no seu ritmo. Clique em Parar quando terminar.";
   const FREE_MAX_SECONDS = 180;   // a gravação livre para sozinha depois disso
-  const FREE_QUIET_SECONDS = 4;   // …ou depois de tanto tempo abaixo do piso
+  const FREE_QUIET_SECONDS = 4;   // …ou depois de tanto tempo abaixo do piso, contado após o 1º ataque
+  const FREE_NO_ATTACK_SECONDS = 15; // nenhum ataque desde o início: para e mostra o relatório (0%)
   const FREE_RISE_DB = 6;         // subida de RMS que conta como ataque (marcador aproximado)
   const FREE_REFRACTORY = 0.6;    // segundos entre dois ataques
   const FREE_MIN_RMS = 0.004;     // piso absoluto (mesmo do teste de microfone)
@@ -610,8 +611,11 @@
         highlight("runChips", Math.min(sequence.length - 1, attacks - 1));
       }
       peak = Math.max(peak, rms);
-      if (rms >= Math.max(FREE_MIN_RMS, peak * FREE_FLOOR_RATIO)) quietSince = now;
-      if (now - quietSince >= FREE_QUIET_SECONDS || now - run.start >= FREE_MAX_SECONDS) finishFree(false);
+      if (now === lastAttack || rms >= Math.max(FREE_MIN_RMS, peak * FREE_FLOOR_RATIO)) quietSince = now;
+      // O silêncio só conta depois do 1º ataque; sem nenhum ataque, para em FREE_NO_ATTACK_SECONDS.
+      const quietTooLong = run.firstAttack !== null && now - quietSince >= FREE_QUIET_SECONDS;
+      const neverPlayed = run.firstAttack === null && now - run.start >= FREE_NO_ATTACK_SECONDS;
+      if (quietTooLong || neverPlayed || now - run.start >= FREE_MAX_SECONDS) finishFree(false);
     }, 50);
   }
 
