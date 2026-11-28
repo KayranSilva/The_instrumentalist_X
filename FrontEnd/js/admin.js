@@ -235,9 +235,10 @@
             const result = await AppSession.upload(path, editing ? "PATCH" : "POST", payload, file ? setProgress : undefined);
             const savedId = editing ? editing.id : result.id;
             let exerciseError = "";
+            let exerciseMessage = "";
             if (savedId && currentType === "aula") {
                 try {
-                    await syncExercise(savedId, Boolean(editing === null || editing === void 0 ? void 0 : editing.has_exercise), Boolean(file));
+                    exerciseMessage = await syncExercise(savedId, Boolean(editing === null || editing === void 0 ? void 0 : editing.has_exercise), Boolean(file));
                 }
                 catch (error) {
                     exerciseError = errorMessage(error, "Não foi possível salvar o gabarito.");
@@ -247,7 +248,7 @@
                 toast(`Aula salva, mas o gabarito não: ${exerciseError} Clique em Editar na aula para tentar de novo.`, "error");
             }
             else {
-                toast(result.message || "Salvo.");
+                toast([result.message || "Salvo.", exerciseMessage].filter(Boolean).join(" "));
             }
             resetForm();
             await loadContents();
@@ -272,12 +273,14 @@
     publishedInput.addEventListener("change", updateSubmitLabel);
     $("cancelEdit").addEventListener("click", () => { resetForm(); setFeedback(""); });
     const exerciseEnabled = $("exerciseEnabled");
+    const exerciseKind = $("exerciseKind");
     const referenceFile = $("referenceFile");
     const notesText = $("notesText");
     let exerciseNotes = [];
     let selectedNote = -1;
     let savedExercise = null;
     let unsavedExercise = null;
+    let shownKind = "notes";
     let exerciseLoad = 0;
     let analyzing = false;
     let previewUrl = "";
@@ -287,8 +290,22 @@
     function currentRange() {
         return instrumentRange(instrumentSelect.value);
     }
+    function currentKind() {
+        const kind = exerciseKind.value;
+        return kind === "chords_free" || kind === "chords_song" ? kind : "notes";
+    }
     function exerciseActive() {
-        return currentType === "aula" && Boolean(currentRange()) && exerciseEnabled.checked;
+        return currentType === "aula" && Boolean(currentRange()) && exerciseEnabled.checked
+            && (currentKind() === "notes" || supportsChords(instrumentSelect.value));
+    }
+    /** O gabarito do tipo indicado tem algum conteúdo? */
+    function exerciseFilled(kind) {
+        if (kind === "notes")
+            return exerciseNotes.length > 0 || Boolean(notesText.value.trim());
+        const value = AdminChords.value();
+        return value.kind === "chords_free"
+            ? value.chords.sequence.length > 0
+            : value.chords.bars.length > 0;
     }
     function formatTime(seconds) {
         return `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
@@ -296,15 +313,32 @@
     function updateExerciseBox() {
         $("exerciseBox").hidden = !(currentType === "aula" && currentRange());
         $("exerciseBody").hidden = !exerciseEnabled.checked;
+        const chordsAllowed = supportsChords(instrumentSelect.value);
+        exerciseKind.querySelectorAll("option").forEach((option) => {
+            if (option.value === "notes")
+                return;
+            option.hidden = !chordsAllowed;
+            option.disabled = !chordsAllowed;
+        });
+        const kind = currentKind();
+        shownKind = kind;
+        const chords = kind !== "notes";
+        $("notesEditor").hidden = chords;
+        $("chordsEditor").hidden = !chords;
+        $("analyzeButton").textContent = chords ? "Analisar acordes" : "Analisar notas";
         const isLink = currentSource === "link";
         $("referenceField").hidden = !isLink;
         $("referenceInfo").hidden = isLink;
-        $("referenceInfo").textContent = "As notas serão sugeridas a partir do arquivo da aula (selecionado acima). Revise antes de salvar.";
+        $("referenceInfo").textContent = chords
+            ? "Os acordes serão sugeridos a partir do arquivo da aula (selecionado acima). Revise antes de salvar."
+            : "As notas serão sugeridas a partir do arquivo da aula (selecionado acima). Revise antes de salvar.";
         const hasSavedReference = Boolean(savedExercise === null || savedExercise === void 0 ? void 0 : savedExercise.reference_url);
-        $("referenceLabel").innerHTML = `Áudio de referência${hasSavedReference ? "" : " <i>*</i>"}`;
-        $("referenceHint").textContent = hasSavedReference
-            ? "A aula usa link. Deixe vazio para manter o áudio de referência atual."
-            : "A aula usa link: envie um áudio curto com o exercício tocado.";
+        $("referenceLabel").innerHTML = `Áudio de referência${hasSavedReference || chords ? "" : " <i>*</i>"}`;
+        $("referenceHint").textContent = chords
+            ? "Opcional: envie um áudio só tocando os acordes para usar Analisar acordes."
+            : hasSavedReference
+                ? "A aula usa link. Deixe vazio para manter o áudio de referência atual."
+                : "A aula usa link: envie um áudio curto com o exercício tocado.";
     }
     function renderNotes() {
         var _a;
@@ -325,7 +359,8 @@
             : "Nenhuma nota no gabarito ainda. Analise o áudio ou digite as notas.";
         if (document.activeElement !== notesText)
             notesText.value = exerciseNotes.map((item) => item.note).join(" ");
-        $("exerciseListen").disabled = !count;
+        if (currentKind() === "notes")
+            $("exerciseListen").disabled = !count;
         const editor = $("noteEditor");
         editor.hidden = selectedNote < 0 || selectedNote >= count || !range;
         if (editor.hidden || !range)
@@ -465,9 +500,14 @@
     }
     $("analyzeButton").addEventListener("click", async () => {
         const range = currentRange();
+        const kind = currentKind();
         if (analyzing || !range)
             return;
-        if (exerciseNotes.length && !window.confirm("Substituir o gabarito atual pelas notas detectadas no áudio?"))
+        if (kind !== "notes") {
+            if (exerciseFilled(kind) && !window.confirm("Substituir o gabarito atual pelos acordes detectados no áudio?"))
+                return;
+        }
+        else if (exerciseNotes.length && !window.confirm("Substituir o gabarito atual pelas notas detectadas no áudio?"))
             return;
         analyzing = true;
         $("analyzeButton").disabled = true;
@@ -486,6 +526,17 @@
             const channels = [];
             for (let channel = 0; channel < buffer.numberOfChannels; channel += 1)
                 channels.push(buffer.getChannelData(channel));
+            if (kind !== "notes") {
+                AdminChords.stop();
+                const suggested = await AdminChords.analyze(mixToMono(channels), buffer.sampleRate, (fraction) => setAnalyzeProgress(fraction));
+                if (!suggested)
+                    throw new Error("Nenhum acorde foi reconhecido no áudio. Confira o instrumento escolhido ou digite os acordes.");
+                showPreview(source.url, source.isVideo);
+                setFeedback(kind === "chords_song"
+                    ? `${suggested} acordes sugeridos. Ajuste os compassos e a batida antes de salvar.`
+                    : `${suggested} acordes sugeridos. Revise o gabarito antes de salvar.`);
+                return;
+            }
             const detected = await detectNotesAsync(mixToMono(channels), buffer.sampleRate, range, (fraction) => setAnalyzeProgress(fraction));
             if (!detected.length)
                 throw new Error("Nenhuma nota foi reconhecida no áudio. Confira o instrumento escolhido ou digite as notas.");
@@ -511,6 +562,10 @@
         $("exerciseListen").textContent = "▶ Ouvir";
     }
     $("exerciseListen").addEventListener("click", () => {
+        if (currentKind() !== "notes") {
+            AdminChords.listen();
+            return;
+        }
         if (listenTimer) {
             stopListening();
             return;
@@ -527,11 +582,48 @@
         $("exerciseListen").textContent = "■ Parar";
         listenTimer = window.setTimeout(stopListening, (end - listenCtx.currentTime) * 1000 + 200);
     });
+    AdminChords.mount($("chordsEditor"), { instrumentSlug: () => instrumentSelect.value, onChange: () => setFeedback("") });
+    /** Mostra o editor do tipo escolhido, apagando o gabarito do tipo anterior. */
+    function switchKind(kind) {
+        stopListening();
+        AdminChords.stop();
+        exerciseNotes = [];
+        selectedNote = -1;
+        notesText.value = "";
+        exerciseKind.value = kind;
+        if (kind === "notes")
+            AdminChords.reset();
+        else
+            AdminChords.setKind(kind);
+        updateExerciseBox();
+        renderNotes();
+    }
+    exerciseKind.addEventListener("change", () => {
+        const next = currentKind();
+        if (next === shownKind)
+            return;
+        if (exerciseFilled(shownKind) && !window.confirm("Trocar o tipo apaga o gabarito atual. Continuar?")) {
+            exerciseKind.value = shownKind;
+            return;
+        }
+        setFeedback("");
+        switchKind(next);
+    });
     exerciseEnabled.addEventListener("change", () => { updateExerciseBox(); renderNotes(); });
-    instrumentSelect.addEventListener("change", () => { updateExerciseBox(); renderNotes(); });
+    instrumentSelect.addEventListener("change", () => {
+        if (currentKind() !== "notes" && !supportsChords(instrumentSelect.value)) {
+            switchKind("notes");
+            return;
+        }
+        updateExerciseBox();
+        renderNotes();
+    });
     function resetExercise() {
         exerciseLoad += 1;
         stopListening();
+        AdminChords.stop();
+        AdminChords.reset();
+        exerciseKind.value = "notes";
         clearPreview();
         exerciseEnabled.checked = false;
         exerciseNotes = [];
@@ -544,9 +636,14 @@
     }
     async function loadExercise(item) {
         const load = ++exerciseLoad;
+        const restore = (kind, notes, chords) => {
+            exerciseKind.value = kind;
+            exerciseNotes = kind === "notes" ? notes.map((note) => ({ note, time: null })) : [];
+            AdminChords.load(kind, chords);
+        };
         if ((unsavedExercise === null || unsavedExercise === void 0 ? void 0 : unsavedExercise.id) === item.id) {
             exerciseEnabled.checked = true;
-            exerciseNotes = unsavedExercise.notes.map((note) => ({ note, time: null }));
+            restore(unsavedExercise.kind, unsavedExercise.notes, unsavedExercise.chords);
         }
         if (item.has_exercise) {
             exerciseEnabled.checked = true;
@@ -556,7 +653,7 @@
                     return;
                 savedExercise = data;
                 if ((unsavedExercise === null || unsavedExercise === void 0 ? void 0 : unsavedExercise.id) !== item.id)
-                    exerciseNotes = (data.notes || []).map((note) => ({ note, time: null }));
+                    restore(data.kind || "notes", data.notes || [], data.chords || null);
             }
             catch (error) {
                 if (load === exerciseLoad)
@@ -572,6 +669,8 @@
         var _a;
         if (!exerciseActive())
             return null;
+        if (currentKind() !== "notes")
+            return AdminChords.problem();
         if (!applyNotesText())
             return $("formFeedback").textContent || "Corrija as notas do gabarito.";
         if (!exerciseNotes.length)
@@ -581,17 +680,28 @@
         }
         return null;
     }
-    /** Grava (PUT) ou remove (DELETE) o gabarito depois que a aula foi salva. */
+    /**
+     * Grava (PUT) ou remove (DELETE) o gabarito depois que a aula foi salva.
+     * Devolve a mensagem do servidor nos exercícios de acordes ("" nos de notas).
+     */
     async function syncExercise(contentId, hadExercise, mainFileChanged) {
         var _a;
         if (!exerciseActive()) {
             if (hadExercise)
                 await AppSession.api(`/admin/content/${encodeURIComponent(contentId)}/exercise`, { method: "DELETE" });
-            return;
+            return "";
         }
+        const kind = currentKind();
         const body = new FormData();
-        const notes = exerciseNotes.map((item) => item.note);
-        body.set("notes", JSON.stringify(notes));
+        const notes = kind === "notes" ? exerciseNotes.map((item) => item.note) : [];
+        const chords = kind === "notes" ? null : AdminChords.value().chords;
+        if (kind === "notes") {
+            body.set("notes", JSON.stringify(notes));
+        }
+        else {
+            body.set("kind", kind);
+            body.set("chords", JSON.stringify(chords));
+        }
         const reference = currentSource === "link" ? (_a = referenceFile.files) === null || _a === void 0 ? void 0 : _a[0] : undefined;
         if (reference) {
             body.set("reference", "upload");
@@ -601,11 +711,12 @@
             body.set("reference", currentSource === "file" && (mainFileChanged || !savedExercise) ? "main" : "keep");
         }
         try {
-            await AppSession.upload(`/admin/content/${encodeURIComponent(contentId)}/exercise`, "PUT", body);
+            const result = await AppSession.upload(`/admin/content/${encodeURIComponent(contentId)}/exercise`, "PUT", body);
             unsavedExercise = null;
+            return kind === "notes" ? "" : (result === null || result === void 0 ? void 0 : result.message) || "";
         }
         catch (error) {
-            unsavedExercise = { id: contentId, notes };
+            unsavedExercise = { id: contentId, kind, notes, chords };
             throw error;
         }
     }
