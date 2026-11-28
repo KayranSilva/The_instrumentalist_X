@@ -41,7 +41,7 @@ Sobe em `http://localhost:8001` (abre direto no login), serve o frontend estáti
 
 ## Frontend
 
-Os scripts ficam em `FrontEnd/src` como TypeScript (sem bundler — cada arquivo compila para o `.js` de mesmo nome usado pelo HTML). `session.ts` é compartilhado por todas as páginas (sessão, renovação automática do token, chamadas à API) e precisa ser carregado antes dos demais. **Depois de editar qualquer `.ts`, rode `npm run build`** — o navegador só lê os `.js`.
+Os scripts ficam em `FrontEnd/src` como TypeScript (sem bundler — cada arquivo compila para `FrontEnd/js/<nome>.js`, usado pelo HTML). `session.ts` é compartilhado por todas as páginas (sessão, renovação automática do token, chamadas à API) e precisa ser carregado antes dos demais. **Depois de editar qualquer `.ts`, rode `npm run build`** — o navegador só lê os `.js`.
 
 ```bash
 npm install
