@@ -18,7 +18,7 @@ O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer co
    - `supabase/migrations/20261018000000_security_progress_and_admin.sql` (segurança, progresso/XP e gestão de usuários)
    - `supabase/migrations/20261018000100_community.sql` e `supabase/migrations/20261019000100_community_hardening.sql` (comunidade)
    - `supabase/migrations/20261107000000_lesson_exercises.sql` (exercícios com reconhecimento de áudio)
-   - `supabase/migrations/20261128000000_lesson_exercises_chords.sql` (exercícios de acordes; testes do backend: `npm run test:py`)
+   - `supabase/migrations/20261128000000_lesson_exercises_chords.sql` (exercícios de acordes; testes do backend: `npm run test:py`). **Aplique esta migration antes de publicar esta versão:** o backend agora lê as colunas `kind` e `chords` de `lesson_exercises`, e sem elas nem os exercícios de notas antigos carregam.
    - `20261108000000_plans_and_simulated_payments.sql`
    - `20261108000100_cancel_subscription.sql`
 
@@ -79,9 +79,24 @@ Design completo em `docs/superpowers/specs/2026-11-07-aula-reconhecimento-audio-
 2. No painel, crie uma **Aula** de violão/guitarra/piano (arquivo ou link), marque o exercício e digite `C4 D4 E4 F4 G4 A4 B4 C5` (ou envie um áudio seu tocando a escala e clique em **Analisar notas**). Publique.
 3. Entre como aluno (ou use a área do aluno), abra a aula e clique em **Praticar com microfone**. Comece pelo Fácil. No violão/guitarra, o C4 é o Dó da 1ª casa da 2ª corda — se tocar a escala uma oitava abaixo (C3, 3ª casa da 5ª corda), o relatório só avisa da oitava.
 
+## Exercícios de acordes
+
+Design em `docs/superpowers/specs/2026-11-28-reconhecimento-acordes-design.md`. Disponível para violão, guitarra, ukulele e piano; exige a migration `20261128000000_lesson_exercises_chords.sql`.
+
+- **Professor** (painel → *Aula* → **Exercício com reconhecimento de áudio** → *Tipo de exercício*):
+  - **Acordes — sequência livre:** a lista de acordes na ordem, sem andamento. Digite no campo de texto, ex.: `C Am F G` (bemol é aceito e convertido: `Bb` → `A#`), ou edite as fichas (tônica + qualidade: maior, m, 7, m7, maj7, sus2, sus4, dim, aug).
+  - **Acordes — música:** escolha o compasso (4/4 ou 3/4), os níveis oferecidos (padrão: Fácil e Médio) e a batida em colcheias (clique nas casas para alternar ↓ ↑ ·). Os acordes vão um por compasso; `G*2 C D` = G por 2 compassos, depois C e D. Cada trecho pode ter a própria batida (**Outra batida neste trecho**).
+  - **Analisar acordes** sugere os acordes a partir do arquivo da aula ou de um áudio de referência (opcional nos exercícios de acordes, só necessário para analisar). A análise sugere **só os acordes**, nunca a batida: revise o resultado. **▶ Ouvir** toca o gabarito.
+- **Aluno** (`practice.html?id=<aula>`, botão **🎤 Praticar com microfone**):
+  - O teste de microfone mostra o acorde ouvido (“Ouvindo: G ✓”).
+  - **Sequência livre:** sem nível nem metrônomo. Clique em Começar e toque os acordes na ordem, no seu ritmo; a ficha marcada avança de forma aproximada a cada ataque. A gravação termina com **Parar**, depois de ~4 s de silêncio ou em 3 minutos. O relatório mostra % de acordes certos, acorde a acorde (certo/errado/faltou), acordes a mais (não descontam) e avisos de notas que não soaram.
+  - **Música:** escolha o nível, ouça o exemplo, conte 1 compasso e toque com o metrônomo seguindo a batida de cada compasso. O relatório mostra % de acordes certos (por compasso), % de batidas no tempo, tendência de adiantar/atrasar, avisos de troca tarde e de direção, problemas por compasso e a batida de cada compasso colorida (no tempo / fora do tempo / faltou).
+  - XP como no exercício de notas: `accuracy_percent` = % de acordes certos; `on_time_percent` = % de batidas no tempo (música) ou igual à de acordes (sequência livre).
+- **Limitações:** a direção da batida (↓/↑) é uma estimativa e só gera aviso, nunca baixa a nota (no ukulele, com a corda Sol reentrante, ela não é avaliada); a nota que não soou também é só aviso; acordes com as mesmas notas principais (C × Cmaj7, Am × C6) podem se confundir; ataques suaves (ukulele de náilon) podem passar sem ser detectados. Use fone de ouvido. Os parâmetros da detecção ficam em `CHORD_SETTINGS` (`FrontEnd/src/chord.ts`).
+
 ## Comunidade
 
-A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela reutiliza a autenticação de `FrontEnd/src/session.ts` (compilada para `FrontEnd/session.js`) e a API Python existente, sem adicionar frameworks ou dependências.
+A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela reutiliza a autenticação de `FrontEnd/src/session.ts` (compilada para `FrontEnd/js/session.js`) e a API Python existente, sem adicionar frameworks ou dependências.
 
 ### Funcionalidades incluídas
 
@@ -98,13 +113,13 @@ A página `FrontEnd/community.html` integra a Comunidade ao site existente. Ela 
 1. Faça uma cópia de segurança do projeto atual e extraia o ZIP de atualização mantendo a pasta `The_Musicalist-fresh` como raiz do projeto.
 2. Copie `.env.example` para `.env` e configure `SUPABASE_URL` e `SUPABASE_ANON_KEY`. Não compartilhe nem versione o `.env`.
 3. No painel Supabase, abra **SQL Editor** e execute `supabase/migrations/20261018000100_community.sql`, depois de todas as migrations anteriores listadas acima. A migration cria as tabelas sociais e as políticas RLS necessárias.
-4. Na pasta raiz, execute `npm install` e `npm run build` para compilar os arquivos TypeScript existentes. A página da comunidade usa `community.js` diretamente e não requer compilação adicional.
+4. Na pasta raiz, execute `npm install` e `npm run build` para compilar os arquivos TypeScript existentes. A página da comunidade usa `FrontEnd/js/community.js` diretamente e não requer compilação adicional.
 5. Inicie o servidor existente com `python BackEnd/login.py` (Python 3.10+ recomendado) e abra `http://localhost:8001/community.html` após fazer login. Os links **Comunidade** e **Meu perfil** estão na navegação da home. Na Comunidade, selecione um membro para abrir o perfil dele.
 6. Para validar: crie uma publicação, curta e comente; siga outro perfil; crie um grupo, participe e envie uma mensagem; entre com conta `teacher` ou `admin` para publicar um informe oficial.
 
 ### Arquivos adicionados/modificados
 
-- **Novos:** `BackEnd/community.py`, `FrontEnd/community.html`, `FrontEnd/community.css`, `FrontEnd/community-theme.css`, `FrontEnd/community.js`, `FrontEnd/profile.html`, `FrontEnd/profile.js`, `supabase/migrations/20261018000100_community.sql`, `.env.example`.
+- **Novos:** `BackEnd/community.py`, `FrontEnd/community.html`, `FrontEnd/css/community.css`, `FrontEnd/css/community-theme.css`, `FrontEnd/js/community.js`, `FrontEnd/profile.html`, `FrontEnd/js/profile.js`, `supabase/migrations/20261018000100_community.sql`, `.env.example`.
 - **Modificados:** `BackEnd/login.py`, `FrontEnd/home.html`, `README.md`.
 - Os caminhos existentes foram preservados. Este pacote contém uma cópia de trabalho do projeto sem `.git`, caches Python ou `.env`; não contém credenciais e não deve ser tratado como backup de configurações locais.
 
