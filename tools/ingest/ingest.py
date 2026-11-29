@@ -119,21 +119,42 @@ def main(argv=None) -> int:
                 print(f"  removida da base: {row['id']}")
 
     sent = 0
+    rejected = []
     started = time.monotonic()
     for fonte, chunks in sources:
         known = existing_hashes(token, fonte["id"])
         todo = [c for c in chunks if known.get(c["chunk_index"]) != c["content_hash"]]
         for i in range(0, len(todo), EMBED_BATCH):
             batch = todo[i:i + EMBED_BATCH]
-            vectors = nim_client.embed([c["content"] for c in batch], "passage", chat_config.CONFIG, wait_seconds=180)
-            sent += 1
-            rows = [dict(c, embedding=[round(x, 6) for x in v]) for c, v in zip(batch, vectors)]
+            try:
+                pairs = list(zip(batch, nim_client.embed([c["content"] for c in batch], "passage", chat_config.CONFIG, wait_seconds=180)))
+                sent += 1
+            except nim_client.NimError as error:
+                if error.http_code != 422:
+                    raise
+                # O filtro de conteúdo do NIM recusou algum trecho do lote: tenta um a um e pula só os recusados.
+                pairs = []
+                for c in batch:
+                    try:
+                        pairs.append((c, nim_client.embed([c["content"]], "passage", chat_config.CONFIG, wait_seconds=180)[0]))
+                    except nim_client.NimError as single:
+                        if single.http_code != 422:
+                            raise
+                        rejected.append((fonte["id"], c["page"], c["chunk_index"]))
+                    sent += 1
+            rows = [dict(c, embedding=[round(x, 6) for x in v]) for c, v in pairs]
+            if not rows:
+                continue
             for j in range(0, len(rows), UPSERT_BATCH):
                 supabase_client.rest_upsert("rag_chunks", token, rows[j:j + UPSERT_BATCH], on_conflict="source_id,chunk_index")
         supabase_client.rest_delete("rag_chunks", token, {"source_id": f"eq.{fonte['id']}", "chunk_index": f"gte.{len(chunks)}"})
         print(f"[ok] {fonte['id']}: {len(chunks)} trechos ({len(todo)} novos/alterados)")
 
     print(f"\nChamadas de embedding: {sent} em {time.monotonic() - started:.0f}s")
+    if rejected:
+        print(f"Trechos recusados pelo filtro de conteúdo do NIM e deixados fora da base ({len(rejected)}):")
+        for source_id, page, index in rejected:
+            print(f"  - {source_id}, p. {page}, trecho {index}")
     print("Fontes que entraram na base:")
     for fonte, chunks in sources:
         print(f"  - {fonte['titulo']} ({fonte.get('autor', '')}): {len(chunks)} trechos")

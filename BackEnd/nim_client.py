@@ -20,10 +20,12 @@ TIMEOUT_SECONDS = 30
 
 
 class NimError(Exception):
-    def __init__(self, message: str = "O assistente está indisponível no momento. Tente de novo em instantes.", status: int = 503):
+    def __init__(self, message: str = "O assistente está indisponível no momento. Tente de novo em instantes.", status: int = 503,
+                 http_code: int = 0):
         super().__init__(message)
         self.message = message
         self.status = status
+        self.http_code = http_code  # código devolvido pelo NIM (ex.: 422 = recusado pelo filtro de conteúdo)
 
 
 class RateLimiter:
@@ -86,7 +88,7 @@ def _post(url: str, body: Dict[str, Any], config, wait_seconds: float = 10.0) ->
                     delay = 1.5 * (attempt + 1)
                 time.sleep(delay)
                 continue
-            raise NimError(status=503 if error.code >= 500 or error.code == 429 else 502) from error
+            raise NimError(status=503 if error.code >= 500 or error.code == 429 else 502, http_code=error.code) from error
         except (URLError, TimeoutError, json.JSONDecodeError) as error:
             if attempt < MAX_RETRIES:
                 time.sleep(1.5 * (attempt + 1))
