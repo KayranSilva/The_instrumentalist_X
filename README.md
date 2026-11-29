@@ -72,6 +72,7 @@ O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer co
    - `20261108000000_plans_and_simulated_payments.sql`
    - `20261108000100_cancel_subscription.sql`
    - `20261109000000_practice_xp.sql` (XP da prática com microfone)
+   - `20261129000000_chatbot_rag.sql` (chatbot beta: base de conhecimento com pgvector e limite de mensagens — veja [Chatbot (beta)](#chatbot-beta-no-sac))
 
 3. (Opcional) Rode `supabase/seed.sql` para ter aulas de exemplo em todos os instrumentos.
 
@@ -206,3 +207,49 @@ npm run typecheck
 - Instale pacotes com `npx expo install <pacote>` para pegar versões compatíveis com o SDK. Bibliotecas com código nativo fora do Expo Go exigiriam um *development build*.
 - Cadastro: o app envia `name` e `instrument` nos metadados, como o site, e o trigger cria o perfil. Se o Supabase exigir confirmação de e-mail, o link abre o site; depois é só entrar no app.
 - As regras são as mesmas do site: o app fala direto com o Supabase e o RLS decide o que cada papel pode fazer.
+
+## Chatbot (beta) no SAC
+
+A página `sac.html` (link **SAC** no menu do aluno) tem um assistente em **versão beta/demonstração**. Ele responde dúvidas sobre o uso da plataforma e sobre música **só com base nas fontes** — o guia da plataforma e as 21 fontes musicais — e mostra de onde veio cada informação (título e página, ou seção do guia). Se não encontrar a resposta, diz que não encontrou. A conversa não é salva.
+
+**Como funciona (RAG, sem nada pesado na sua máquina):** a pergunta vira um vetor pela API do NVIDIA NIM, o Supabase (pgvector) busca os 20 trechos mais parecidos, o reranker do NIM escolhe até 5 relevantes e só então o modelo de linguagem responde usando esses trechos. Sem trecho relevante, o modelo nem é chamado. Proteções no servidor (`BackEnd/chat_guardrails.py`): limite de 600 caracteres, retirada de e-mail/CPF/telefone antes do envio, resposta fixa com CVV 188/SAMU 192 em relato de sofrimento, recusa de assuntos técnicos e de tentativas de mudar as instruções, citação obrigatória e bloqueio de vazamento do prompt, de caminhos e de chaves.
+
+> ⚠️ **Acesso gratuito do NVIDIA NIM é um *trial*:** pelos *NVIDIA API Trial Terms of Service*, ele serve para testes e avaliação internos, não para produção. Por isso o chatbot está em beta. Antes de abrir para alunos reais, escolha um provedor de produção — a API é compatível com OpenAI, então basta trocar `NIM_BASE_URL`, os modelos e reprocessar a base.
+
+### Configurar
+
+1. No `.env`, preencha `NVIDIA_API_KEY` (build.nvidia.com → Get API Key) e confira as variáveis do chatbot no `.env.example` (modelos, limites e `INGEST_ADMIN_EMAIL`). Ao iniciar, o servidor avisa quais variáveis faltam (sem mostrar valores); sem configuração, só a rota `/chat` fica indisponível.
+2. Aplique a migration `supabase/migrations/20261129000000_chatbot_rag.sql` no SQL Editor.
+3. Indexe as fontes (precisa da senha de uma conta **admin**, pedida na hora):
+   ```bash
+   python -m pip install -r tools/requirements-ingest.txt   # pypdf, só para a extração
+   python tools/ingest/ingest.py --dry-run                   # conta os trechos, sem rede
+   python tools/ingest/ingest.py                             # ~190 chamadas de embedding, ~7 min
+   ```
+   O script só envia ao NIM os trechos novos ou alterados, então rodar de novo é rápido.
+4. Rode o servidor e abra `http://localhost:8001/sac.html` logado.
+
+### Adicionar ou trocar fontes
+
+1. Coloque o PDF em `docs/chatbot-fontes/` (nem os PDFs nem o texto extraído vão para o Git, por direitos autorais — em um clone novo, rode `extract_pdfs.py` com os PDFs antes da ingestão) e adicione uma entrada em `docs/chatbot-fontes/fontes.json` (`id`, `arquivo`, `titulo`, `autor`, `dominio`: `musica` ou `plataforma`, `tipo`: `pdf` ou `markdown`, `ativo`).
+2. `python tools/ingest/extract_pdfs.py --only <id>` gera `docs/chatbot-fontes/texto/<arquivo>.txt` com `[[p. N]]` em cada página. Páginas sem texto aproveitável (imagem, partitura) ficam fora e aparecem em `texto/_relatorio.json`.
+3. `python tools/ingest/ingest.py --only <id>`.
+4. Para remover uma fonte, marque `"ativo": false` e rode `ingest.py` sem `--only`.
+5. Fatos da plataforma ficam em `docs/chatbot-fontes/plataforma/guia-da-plataforma.md` (uma seção `##` por assunto). **Atualize o guia quando a plataforma mudar** e rode `ingest.py --only guia-da-plataforma` — o assistente não sabe nada além do que está ali.
+
+### Limites e custos
+
+- Por aluno: `CHAT_DAILY_LIMIT` (20/dia) e `CHAT_PER_MINUTE` (5/min), guardados no banco por `consume_chat_quota()`; o aluno não consegue mexer no próprio contador.
+- No servidor: `NIM_GLOBAL_RPM` (30 chamadas/min somando todos, abaixo das ~40/min do trial) e cache de 24 h para perguntas repetidas.
+- Custo por pergunta: 3 chamadas ao NIM (vetor, rerank, resposta); 2 quando nada é encontrado; 0 em recusas, relato de sofrimento ou cache.
+- O plano gratuito do Supabase pausa o projeto após 7 dias sem uso.
+
+### Testar
+
+- `npm run test:py` cobre limpeza do texto, divisão em trechos, proteções e o fluxo do chatbot (com o NIM e o banco simulados).
+- Roteiro com respostas reais (depois da migration e da ingestão, com o servidor rodando): `python tools/eval/chat_smoke.py --email <conta de teste>`. Ele salva `docs/chatbot-roteiro-teste.md` com perguntas da plataforma, uma por fonte, sem resposta, técnica, fora do tema, tentativa de injeção e relato de sofrimento. O roteiro passa do limite diário: aumente `CHAT_DAILY_LIMIT` temporariamente para rodá-lo inteiro.
+- `RAG_MIN_RERANK_SCORE` (padrão −2,5) decide quando o assistente diz "não encontrei". Ajuste-o olhando o relatório do roteiro.
+
+### Pendências para a versão final
+
+Escolher o provedor de produção; abertura de solicitações, Q&A e aba Atendimento no SAC; atualizar o guia da plataforma quando ela estiver pronta; calibrar o limiar com o roteiro sobre a base real.

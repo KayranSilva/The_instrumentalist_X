@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Instrumentalist — SAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/sac.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="home.html">
+      <span class="brand-mark">I</span>
+      <span class="brand-name">The Instrumentalist</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="home.html#lessons">Aulas</a>
+      <a href="community.html">Comunidade</a>
+      <a href="profile.html">Meu perfil</a>
+      <a href="home.html#instruments">Instrumentos</a>
+      <a href="home.html#journey">Minha jornada</a>
+      <a href="plans.html">Planos</a>
+      <a href="sac.html" class="active" aria-current="page">SAC</a>
+      <a href="admin.html" class="nav-admin" id="navAdmin" hidden>Painel administrativo</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="user-menu-wrap">
+        <button class="user-chip" id="userChip" type="button" aria-expanded="false" aria-haspopup="menu">
+          <span class="avatar" id="userAvatar" aria-hidden="true"></span>
+          <span class="user-name" id="userName"></span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu">
+          <div class="user-menu-head">
+            <b id="menuName"></b>
+            <span id="menuEmail"></span>
+          </div>
+          <a class="logout-button" href="admin.html" id="menuAdmin" role="menuitem" hidden>Painel administrativo</a>
+          <button class="logout-button logout-button--danger" id="logoutButton" type="button" role="menuitem">Sair da conta</button>
+        </div>
+      </div>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="sac-hero">
+    <div class="sac-hero-inner">
+      <span class="kicker">SAC · Atendimento ao aluno</span>
+      <h1>Como podemos ajudar?</h1>
+      <p>Tire dúvidas sobre o uso da plataforma e sobre música com o nosso assistente. Ele responde só com base no guia da plataforma e nas fontes musicais da nossa biblioteca, e mostra de onde veio cada informação.</p>
+    </div>
+  </section>
+
+  <section class="sac-main" aria-labelledby="chatTitle">
+    <div class="chat-card">
+      <div class="chat-head">
+        <div>
+          <h2 id="chatTitle">Assistente <span class="beta-badge">Beta</span></h2>
+          <p class="chat-note">Versão de demonstração: as respostas vêm só das fontes disponíveis e podem mudar enquanto a plataforma evolui.</p>
+        </div>
+        <button class="link-btn" type="button" id="clearChat">Limpar conversa</button>
+      </div>
+
+      <ol class="chat-log" id="chatLog" aria-live="polite" aria-relevant="additions" aria-label="Conversa com o assistente"></ol>
+
+      <div class="chat-suggestions" id="chatSuggestions" role="group" aria-label="Sugestões de perguntas">
+        <button type="button" class="suggestion">Como ganho XP na plataforma?</button>
+        <button type="button" class="suggestion">Como troco meu instrumento principal?</button>
+        <button type="button" class="suggestion">Como funciona a prática com microfone?</button>
+        <button type="button" class="suggestion">O que é uma escala maior?</button>
+        <button type="button" class="suggestion">O que é musicoterapia?</button>
+      </div>
+
+      <form class="chat-form" id="chatForm" novalidate>
+        <label class="sr-only" for="chatInput">Sua pergunta</label>
+        <textarea id="chatInput" rows="2" maxlength="600" placeholder="Escreva sua pergunta… (Enter envia, Shift+Enter quebra a linha)" aria-describedby="chatCounter chatHint"></textarea>
+        <div class="chat-form-foot">
+          <span class="chat-counter" id="chatCounter" aria-live="off">0/600</span>
+          <span class="chat-remaining" id="chatRemaining" aria-live="polite"></span>
+          <button class="btn-primary" type="submit" id="chatSend">Enviar</button>
+        </div>
+        <p class="form-error" id="chatError" role="alert"></p>
+      </form>
+
+      <p class="chat-hint" id="chatHint">Não compartilhe dados pessoais (CPF, telefone, senha). A conversa não é salva. Se você estiver passando por sofrimento emocional, ligue 188 (CVV) — em emergência, 192 (SAMU).</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="brand" href="home.html">
+      <span class="brand-mark brand-mark--sm">I</span>
+      <span class="brand-name brand-name--dark">The Instrumentalist</span>
+    </a>
+    <nav class="footer-links">
+      <a href="home.html#lessons">Aulas</a>
+      <a href="community.html">Comunidade</a>
+      <a href="home.html#instruments">Instrumentos</a>
+      <a href="home.html#journey">Minha jornada</a>
+      <a href="plans.html">Planos</a>
+      <a href="sac.html">SAC</a>
+    </nav>
+    <span class="footer-copy">© The Instrumentalist</span>
+  </div>
+</footer>
+
+<script src="js/session.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>

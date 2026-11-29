@@ -23,3 +23,9 @@ Thumbs.db
 
 # Configurações da IDE
 .idea/
+
+# Fontes do chatbot: os PDFs e o texto integral extraído deles ficam fora do Git (direitos autorais;
+# o repositório é público). Gere o texto localmente com tools/ingest/extract_pdfs.py.
+# Versionados: fontes.json, o guia da plataforma e texto/_relatorio.json.
+docs/chatbot-fontes/*.pdf
+docs/chatbot-fontes/texto/*.txt

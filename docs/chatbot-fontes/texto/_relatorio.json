@@ -1,0 +1,1861 @@
+{
+  "apostila-teoria-musical-nobre": {
+    "titulo": "Apostila de Teoria Musical",
+    "status": "ok",
+    "paginas": 27,
+    "paginas_com_texto": 17,
+    "paginas_ignoradas": 10,
+    "caracteres": 20777,
+    "sinalizada": true,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 19,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 20,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 21,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 22,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 23,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 24,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 25,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 26,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 27,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musica-filosofia-educacao": {
+    "titulo": "Música, Filosofia e Educação",
+    "status": "ok",
+    "paginas": 266,
+    "paginas_com_texto": 260,
+    "paginas_ignoradas": 6,
+    "caracteres": 642712,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 12,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 150,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 236,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 266,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "partituras-brasileiras-online": {
+    "titulo": "Partituras Brasileiras Online",
+    "status": "ok",
+    "paginas": 201,
+    "paginas_com_texto": 57,
+    "paginas_ignoradas": 144,
+    "caracteres": 154111,
+    "sinalizada": true,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 41,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 56,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 57,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 58,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 59,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 60,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 61,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 62,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 63,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 64,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 65,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 66,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 67,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 68,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 69,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 70,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 71,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 72,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 73,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 74,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 75,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 76,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 77,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 78,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 79,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 80,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 81,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 82,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 83,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 84,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 87,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 89,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 90,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 91,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 92,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 93,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 94,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 95,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 96,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 97,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 98,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 99,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 100,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 101,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 102,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 103,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 104,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 105,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 106,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 107,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 108,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 109,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 110,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 111,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 112,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 113,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 114,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 115,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 116,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 117,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 118,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 119,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 120,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 121,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 122,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 123,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 124,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 125,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 126,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 127,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 128,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 129,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 130,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 131,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 132,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 133,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 134,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 135,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 136,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 137,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 138,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 139,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 140,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 141,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 142,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 143,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 144,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 145,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 146,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 147,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 148,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 149,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 150,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 151,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 152,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 153,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 154,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 155,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 156,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 157,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 158,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 159,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 160,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 161,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 162,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 163,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 164,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 165,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 166,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 167,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 168,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 169,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 170,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 171,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 172,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 173,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 174,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 175,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 176,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 177,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 178,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 179,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 180,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 181,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 182,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 183,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 184,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 185,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 186,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 187,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 188,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 189,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 190,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 191,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 192,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 193,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 194,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 195,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 196,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 197,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 198,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 199,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 200,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 201,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      }
+    ]
+  },
+  "teoria-musical-moreira": {
+    "titulo": "Teoria Musical",
+    "status": "ok",
+    "paginas": 80,
+    "paginas_com_texto": 77,
+    "paginas_ignoradas": 3,
+    "caracteres": 57776,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 49,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "anamorfoses-eletroacustica": {
+    "titulo": "Anamorfoses na Música Eletroacústica Mista",
+    "status": "ok",
+    "paginas": 168,
+    "paginas_com_texto": 157,
+    "paginas_ignoradas": 11,
+    "caracteres": 295346,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 4,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 18,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 19,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 75,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 76,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 77,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 161,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 168,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musica-educacao-basica": {
+    "titulo": "Música na Educação Básica (v. 8, n. 9)",
+    "status": "ok",
+    "paginas": 120,
+    "paginas_com_texto": 114,
+    "paginas_ignoradas": 6,
+    "caracteres": 243115,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 33,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 63,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 75,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 97,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 109,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "violao-projeto-guri": {
+    "titulo": "Violão — Livro do aluno do Projeto Guri",
+    "status": "ok",
+    "paginas": 100,
+    "paginas_com_texto": 89,
+    "paginas_ignoradas": 11,
+    "caracteres": 72514,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 22,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 33,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 44,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 68,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 73,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 84,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 91,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 96,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 97,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 98,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 100,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "curso-basico-violao": {
+    "titulo": "Curso Básico de Violão Popular",
+    "status": "ok",
+    "paginas": 59,
+    "paginas_com_texto": 49,
+    "paginas_ignoradas": 10,
+    "caracteres": 27825,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 10,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 11,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 16,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 19,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 34,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 53,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 56,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 57,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "estudando-violino-em-casa": {
+    "titulo": "Estudando Violino em Casa",
+    "status": "ok",
+    "paginas": 80,
+    "paginas_com_texto": 45,
+    "paginas_ignoradas": 35,
+    "caracteres": 167030,
+    "sinalizada": true,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 46,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 47,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 48,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 49,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 50,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 51,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 52,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 53,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 54,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 55,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 56,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 57,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 58,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 59,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 60,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 61,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 62,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 63,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 64,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 65,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 66,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 67,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 68,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 69,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 70,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 71,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 72,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 73,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 74,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 75,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 76,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 77,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 78,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 79,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 80,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "assim-se-faz-musica": {
+    "titulo": "Caderno de Orientação: Assim se Faz Música",
+    "status": "ok",
+    "paginas": 36,
+    "paginas_com_texto": 27,
+    "paginas_ignoradas": 9,
+    "caracteres": 46906,
+    "sinalizada": true,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 6,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 17,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 31,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 32,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 33,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 35,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 36,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "canto-coral-infantojuvenil": {
+    "titulo": "Canto Coral Infantojuvenil",
+    "status": "ok",
+    "paginas": 216,
+    "paginas_com_texto": 179,
+    "paginas_ignoradas": 37,
+    "caracteres": 219568,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 5,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 6,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 18,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 21,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 38,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 52,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 63,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 64,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 87,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 88,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 89,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 90,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 96,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 108,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 114,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 121,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 124,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 138,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 150,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 163,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 178,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 180,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 182,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 186,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 190,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 194,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 195,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 196,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 198,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 204,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 210,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 211,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 212,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 213,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 214,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 216,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "dez-anos-a-mil": {
+    "titulo": "Dez Anos a Mil: Mídia e Música Popular Massiva em Tempos de Internet",
+    "status": "ok",
+    "paginas": 155,
+    "paginas_com_texto": 149,
+    "paginas_ignoradas": 6,
+    "caracteres": 394345,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 8,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 70,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 85,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 155,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "foco-em-musica": {
+    "titulo": "Foco em Música",
+    "status": "ok",
+    "paginas": 57,
+    "paginas_com_texto": 51,
+    "paginas_ignoradas": 6,
+    "caracteres": 36048,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 5,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 6,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 7,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "historia-breve-musica-ocidental": {
+    "titulo": "História Breve da Música Ocidental",
+    "status": "ok",
+    "paginas": 162,
+    "paginas_com_texto": 147,
+    "paginas_ignoradas": 15,
+    "caracteres": 153226,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 4,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 5,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 7,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 8,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 10,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 108,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 148,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 150,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 154,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 156,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 162,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "historia-musica-antiguidade-barroco": {
+    "titulo": "História da Música: Antiguidade ao Barroco",
+    "status": "ok",
+    "paginas": 264,
+    "paginas_com_texto": 232,
+    "paginas_ignoradas": 32,
+    "caracteres": 466643,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 6,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 7,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 11,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 13,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 23,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 37,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 95,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 97,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 112,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 119,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 139,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 140,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 148,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 155,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 163,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 164,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 165,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 166,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 167,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 168,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 185,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 187,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 203,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 204,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 207,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 230,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 231,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 232,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 241,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 259,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musica-ltda": {
+    "titulo": "Música Ltda.: O Negócio da Música para Empreendedores",
+    "status": "ok",
+    "paginas": 304,
+    "paginas_com_texto": 281,
+    "paginas_ignoradas": 23,
+    "caracteres": 635272,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 4,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 8,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 10,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 20,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 22,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 24,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 31,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 32,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 153,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 154,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 201,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 202,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 239,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 240,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 260,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 261,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 262,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 272,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 292,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 302,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 303,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musica-brasileira": {
+    "titulo": "Música Brasileira",
+    "status": "ok",
+    "paginas": 80,
+    "paginas_com_texto": 79,
+    "paginas_ignoradas": 1,
+    "caracteres": 158683,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musicoterapia-cenario-contemporaneo": {
+    "titulo": "Musicoterapia no Cenário Contemporâneo e os Riscos no Uso da Música",
+    "status": "ok",
+    "paginas": 223,
+    "paginas_com_texto": 221,
+    "paginas_ignoradas": 2,
+    "caracteres": 393868,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 223,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "teoria-analise-perspectiva-didatica": {
+    "titulo": "Teoria e Análise Musical em Perspectiva Didática",
+    "status": "ok",
+    "paginas": 140,
+    "paginas_com_texto": 127,
+    "paginas_ignoradas": 13,
+    "caracteres": 507021,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 10,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 11,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 40,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 60,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 88,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 89,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 101,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 102,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 134,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 140,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "teoria-musical-fundamental": {
+    "titulo": "Teoria Musical Fundamental",
+    "status": "ok",
+    "paginas": 161,
+    "paginas_com_texto": 141,
+    "paginas_ignoradas": 20,
+    "caracteres": 195660,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 3,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 4,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 9,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 10,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 14,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 15,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 52,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 53,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 62,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 72,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 73,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 104,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 130,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 140,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 146,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 147,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 160,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 161,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  },
+  "musicoterapia-neurologica-tomaino": {
+    "titulo": "Musicoterapia Neurológica: Evocando as Vozes do Silêncio",
+    "status": "ok",
+    "paginas": 119,
+    "paginas_com_texto": 112,
+    "paginas_ignoradas": 7,
+    "caracteres": 140954,
+    "sinalizada": false,
+    "detalhes_ignoradas": [
+      {
+        "pagina": 1,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 2,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 5,
+        "motivo": "pouco texto legível (provável cifra, tabela ou partitura)"
+      },
+      {
+        "pagina": 6,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 36,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 62,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      },
+      {
+        "pagina": 119,
+        "motivo": "pouco texto (imagem, partitura ou página em branco)"
+      }
+    ]
+  }
+}
