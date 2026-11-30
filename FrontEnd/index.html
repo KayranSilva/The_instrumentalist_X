@@ -8,12 +8,8 @@
       name="description"
       content="Aprenda música com IA, jornada gamificada e uma comunidade que acolhe. Do primeiro acorde à sala de aula."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Archivo:ital,wght@0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Archivo:ital,wght@0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
     <link rel="stylesheet" href="css/landing.css" />
   </head>
   <body>
@@ -80,7 +76,7 @@
             </p>
             <div class="cta">
               <a class="btn btn-primary mag" href="register.html"
-                >Começar grátis</a
+                >Começar</a
               >
               <a class="btn btn-ghost" href="#sobre">Conhecer o projeto</a>
             </div>
@@ -114,11 +110,6 @@
             </p>
           </div>
           <div>
-            <p>
-              Nossa IA transcreve áudios em partituras, tablaturas e cifras de
-              vários instrumentos e dá orientações personalizadas para músicos
-              de todos os níveis.
-            </p>
             <p>
               Mas a música vai além da técnica: ela é um jeito de se expressar e
               de se comunicar, inclusive para quem não encontra outras palavras.
@@ -188,8 +179,9 @@
               </div>
               <h3>IA que ajuda a aprender</h3>
               <p>
-                Transforme áudio em partitura, tablatura ou cifra e receba
-                sugestões para estudar melhor.
+                IA que auxilia o professor pré-identificando os acordes e notas
+                da aula e também ajuda na correção dos exercícios práticos,
+                analisando como o aluno se saiu e dando dicas de como melhorar.
               </p>
             </article>
             <article class="card">
@@ -298,33 +290,10 @@
               <em>sem criar <span class="nw">conta</span></em>
             </h2>
             <p>
-              Veja a IA transcrevendo, ganhe XP numa aula de mentirinha e toque
-              algumas notas.
+              Ganhe XP numa aula de mentirinha e toque algumas notas.
             </p>
           </div>
           <div class="demo-grid">
-            <div class="panel">
-              <h3>Do áudio à partitura</h3>
-              <p>Clique para a IA “ouvir” uma melodia e transcrever.</p>
-              <div class="wave" id="wave"></div>
-              <button class="btn btn-primary" id="transcribe" type="button">
-                Transcrever áudio
-              </button>
-              <div class="tabs" role="tablist" id="tabs">
-                <button role="tab" aria-selected="true" data-t="score">
-                  Partitura
-                </button>
-                <button role="tab" aria-selected="false" data-t="tab">
-                  Tablatura
-                </button>
-                <button role="tab" aria-selected="false" data-t="chord">
-                  Cifra
-                </button>
-              </div>
-              <div class="result" id="result">
-                <span class="empty">O resultado aparece aqui.</span>
-              </div>
-            </div>
             <div class="panel">
               <h3>Sua jornada</h3>
               <p>Conclua aulas, suba de nível e mantenha a sequência.</p>
@@ -473,5 +442,6 @@
     </footer>
 
     <script src="js/landing.js"></script>
-  </body>
+  <script src="js/consent.js"></script>
+</body>
 </html>

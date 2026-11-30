@@ -68,11 +68,16 @@ export default function AdminContentList() {
       refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.violet500}
         onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
     >
-      <Stack.Screen options={{
-        headerRight: me?.role === "admin"
-          ? () => <Pressable onPress={() => router.push("/admin/users")} hitSlop={8}><Text style={styles.headerLink}>Usuários</Text></Pressable>
-          : undefined,
-      }} />
+      <Stack.Screen options={{ title: "Painel administrativo" }} />
+      {me?.role === "admin" && (
+        <View style={styles.shortcuts}>
+          {([["/admin/users", "Usuários"], ["/admin/plans", "Planos"], ["/admin/billing", "Assinaturas e pagamentos"]] as const).map(([href, label]) => (
+            <Pressable key={href} onPress={() => router.push(href)} style={styles.shortcut} accessibilityRole="button">
+              <Text style={styles.shortcutText}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <View style={styles.stats}>
         <View style={styles.stat}><Text style={styles.statValue}>{published}</Text>
@@ -115,6 +120,11 @@ export default function AdminContentList() {
               <Pressable onPress={() => router.push({ pathname: "/admin/form", params: { id: item.id } })} hitSlop={6}>
                 <Text style={styles.action}>Editar</Text>
               </Pressable>
+              {item.type === "aula" && (
+                <Pressable onPress={() => router.push({ pathname: "/admin/exercise", params: { id: item.id } })} hitSlop={6}>
+                  <Text style={styles.action}>Exercício</Text>
+                </Pressable>
+              )}
               <Pressable onPress={() => remove(item)} hitSlop={6}><Text style={[styles.action, { color: colors.danger }]}>Excluir</Text></Pressable>
             </View>
           </View>
@@ -130,7 +140,9 @@ export default function AdminContentList() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 14, paddingBottom: 40 },
-  headerLink: { color: colors.violet700, fontWeight: "700" },
+  shortcuts: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  shortcut: { borderWidth: 1, borderColor: colors.violet300, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  shortcutText: { color: colors.violet800, fontWeight: "700" },
   stats: { flexDirection: "row", gap: 10 },
   stat: { flex: 1, backgroundColor: colors.white, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.lavender100 },
   statValue: { fontSize: 22, fontWeight: "800", color: colors.violet900 },
@@ -149,7 +161,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontWeight: "700", fontSize: 15 },
   draft: { color: colors.violet900, backgroundColor: colors.yellow400, fontSize: 11, fontWeight: "800" },
   meta: { color: colors.inkSoft, fontSize: 13 },
-  actions: { flexDirection: "row", gap: 18, marginTop: 6 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 18, marginTop: 6 },
   action: { color: colors.violet700, fontWeight: "700" },
   empty: { color: colors.inkSoft, textAlign: "center", marginTop: 16 },
 });

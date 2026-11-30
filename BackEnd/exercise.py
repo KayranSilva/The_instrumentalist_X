@@ -22,6 +22,16 @@ MAX_NOTES = 200
 STORAGE_MARKER = f"/storage/v1/object/public/{STORAGE_BUCKET}/"
 REFERENCE_MODES = {"keep", "main", "upload"}
 
+# Exercícios de acordes: mesmas regras de FrontEnd/src/chord-theory.ts (validateChordSpec).
+CHORD_INSTRUMENTS = {"violao", "guitarra", "ukulele", "piano"}
+CHORD_KINDS = {"chords_free", "chords_song"}
+EXERCISE_KINDS = {"notes"} | CHORD_KINDS
+CHORD_NAME_PATTERN = re.compile(r"(C|C#|D|D#|E|F|F#|G|G#|A|A#|B)(m|7|m7|maj7|sus2|sus4|dim|aug)?")
+STRUM_PATTERN = re.compile(r"[DU-]+")
+MAX_FREE_CHORDS = 64
+MAX_SONG_BARS = 200
+CHORD_LEVELS = ("facil", "medio", "dificil")
+
 
 def _public_url(storage_path: str) -> str:
     return f"{supabase_client.SUPABASE_URL}{STORAGE_MARKER}{storage_path}"
@@ -59,6 +69,93 @@ def parse_notes(raw: Any) -> Tuple[Optional[List[str]], Optional[str]]:
     return notes, None
 
 
+def _pattern_error(pattern: Any, meter: str, label: str) -> Optional[str]:
+    slots = 6 if meter == "3/4" else 8
+    if not isinstance(pattern, str) or not STRUM_PATTERN.fullmatch(pattern):
+        return f"{label} deve usar só D (para baixo), U (para cima) e - (pausa)."
+    if len(pattern) != slots:
+        return f"{label} precisa ter {slots} casas no compasso {meter}."
+    if "D" not in pattern and "U" not in pattern:
+        return f"{label} precisa ter pelo menos uma batida."
+    return None
+
+
+def _is_whole(value: Any) -> bool:
+    if isinstance(value, bool):
+        return False
+    return isinstance(value, int) or (isinstance(value, float) and value.is_integer())
+
+
+def parse_chords(kind: str, raw: Any, instrument_slug: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Valida o gabarito de acordes (espelha validateChordSpec). Só aceita nomes já normalizados (sustenidos)."""
+    if instrument_slug not in CHORD_INSTRUMENTS:
+        return None, "Exercícios de acordes só estão disponíveis para violão, guitarra, ukulele e piano."
+    if kind not in CHORD_KINDS:
+        return None, "Tipo de exercício de acordes inválido."
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            return None, "Gabarito inválido."
+    if not raw or not isinstance(raw, (dict, list)):
+        return None, "O gabarito de acordes está vazio."
+    spec: Dict[str, Any] = raw if isinstance(raw, dict) else {}
+
+    if kind == "chords_free":
+        sequence = spec.get("sequence")
+        if not isinstance(sequence, list) or len(sequence) < 1:
+            return None, "Informe pelo menos 1 acorde."
+        if len(sequence) > MAX_FREE_CHORDS:
+            return None, f"Use no máximo {MAX_FREE_CHORDS} acordes."
+        for chord in sequence:
+            if not isinstance(chord, str):
+                return None, "Acorde inválido."
+            if not CHORD_NAME_PATTERN.fullmatch(chord):
+                return None, f"Acorde inválido: {chord}."
+        return {"sequence": list(sequence)}, None
+
+    meter = spec.get("meter")
+    if meter not in ("4/4", "3/4"):
+        return None, "O compasso deve ser 4/4 ou 3/4."
+    levels = spec.get("levels")
+    if not isinstance(levels, list) or len(levels) < 1:
+        return None, "Escolha pelo menos um nível."
+    for level in levels:
+        if not isinstance(level, str):
+            return None, "Nível inválido."
+        if level not in CHORD_LEVELS:
+            return None, f"Nível inválido: {level}."
+    pattern = spec.get("pattern")
+    problem = _pattern_error(pattern, meter, "A batida")
+    if problem:
+        return None, problem
+    bars = spec.get("bars")
+    if not isinstance(bars, list) or len(bars) < 1:
+        return None, "Informe pelo menos 1 acorde."
+    clean: List[Dict[str, Any]] = []
+    total = 0
+    for bar in bars:
+        if not isinstance(bar, dict) or not isinstance(bar.get("chord"), str):
+            return None, "Acorde inválido."
+        chord = bar["chord"]
+        if not CHORD_NAME_PATTERN.fullmatch(chord):
+            return None, f"Acorde inválido: {chord}."
+        count = bar.get("bars")
+        if not _is_whole(count) or count < 1:
+            return None, f"Quantidade de compassos inválida em {chord}."
+        item: Dict[str, Any] = {"chord": chord, "bars": int(count)}
+        if "pattern" in bar:
+            problem = _pattern_error(bar["pattern"], meter, f"A batida de {chord}")
+            if problem:
+                return None, problem
+            item["pattern"] = bar["pattern"]
+        clean.append(item)
+        total += int(count)
+    if total > MAX_SONG_BARS:
+        return None, f"A música pode ter no máximo {MAX_SONG_BARS} compassos."
+    return {"meter": meter, "levels": list(levels), "pattern": pattern, "bars": clean}, None
+
+
 def _load(token: str, content_id: str) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
     """Devolve (aula, gabarito) — qualquer um pode ser None."""
     items = supabase_client.rest_select(
@@ -67,7 +164,7 @@ def _load(token: str, content_id: str) -> Tuple[Optional[Dict[str, Any]], Option
     )
     exercises = supabase_client.rest_select(
         "lesson_exercises", token,
-        {"select": "notes,reference_asset_id,content_assets(storage_path)", "content_item_id": f"eq.{content_id}"},
+        {"select": "kind,notes,chords,reference_asset_id,content_assets(storage_path)", "content_item_id": f"eq.{content_id}"},
     )
     return (items[0] if items else None), (exercises[0] if exercises else None)
 
@@ -86,7 +183,9 @@ def get_exercise(token: str, content_id: str) -> Tuple[Dict[str, Any], int]:
     instrument = item.get("instruments") or {}
     return {
         "success": True,
+        "kind": exercise.get("kind") or "notes",
         "notes": exercise.get("notes") or [],
+        "chords": exercise.get("chords"),
         "reference_url": _public_url(asset["storage_path"]) if asset.get("storage_path") else None,
         "title": item.get("title") or "",
         "published": bool(item.get("published")),
@@ -152,9 +251,15 @@ def save_exercise(
     """PUT: grava o gabarito. `reference` = keep | main | upload (arquivo em `resource`)."""
     if not is_uuid(content_id):
         return {"success": False, "message": "Aula não encontrada."}, 404
-    notes, problem = parse_notes(payload.get("notes"))
-    if problem:
-        return {"success": False, "message": problem}, 400
+    kind = str(payload.get("kind") or "notes").strip().lower()
+    if kind not in EXERCISE_KINDS:
+        return {"success": False, "message": "Tipo de exercício inválido."}, 400
+    is_chords = kind != "notes"
+    notes: Optional[List[str]] = None
+    if not is_chords:
+        notes, problem = parse_notes(payload.get("notes"))
+        if problem:
+            return {"success": False, "message": problem}, 400
     mode = str(payload.get("reference", "") or ("upload" if upload else "keep")).strip().lower()
     if mode not in REFERENCE_MODES:
         return {"success": False, "message": "Origem do áudio de referência inválida."}, 400
@@ -175,6 +280,13 @@ def save_exercise(
         return {"success": False, "message": "Só aulas podem ter exercício com reconhecimento de áudio."}, 400
     external_url = item.get("external_url")
 
+    chords: Optional[Dict[str, Any]] = None
+    if is_chords:
+        slug = (item.get("instruments") or {}).get("slug") or ""
+        chords, problem = parse_chords(kind, payload.get("chords"), slug)
+        if problem:
+            return {"success": False, "message": problem}, 400
+
     try:
         if mode == "upload":
             reference_id = _store_reference(token, content_id, *upload)  # type: ignore[misc]
@@ -182,12 +294,14 @@ def save_exercise(
             reference_id = exercise["reference_asset_id"]
         else:
             reference_id = _main_asset_id(token, content_id, external_url)
-            if not reference_id:
+            if not reference_id and not is_chords:
                 return {"success": False, "message": "Esta aula usa link: envie um áudio de referência para o exercício."}, 400
 
         saved = supabase_client.rest_upsert("lesson_exercises", token, [{
             "content_item_id": content_id,
+            "kind": kind,
             "notes": notes,
+            "chords": chords,
             "reference_asset_id": reference_id,
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }], on_conflict="content_item_id")
@@ -197,7 +311,13 @@ def save_exercise(
         return {"success": False, "message": "Você não tem permissão para editar este exercício."}, 403
 
     _discard_reference(token, exercise, external_url, reference_id)
-    return {"success": True, "message": f"Gabarito salvo ({len(notes or [])} notas)."}, 200
+    if kind == "chords_song":
+        message = f"Gabarito salvo ({sum(bar['bars'] for bar in (chords or {}).get('bars', []))} compassos)."
+    elif kind == "chords_free":
+        message = f"Gabarito salvo ({len((chords or {}).get('sequence', []))} acordes)."
+    else:
+        message = f"Gabarito salvo ({len(notes or [])} notas)."
+    return {"success": True, "message": message}, 200
 
 
 def record_practice(token: str, content_id: str, payload: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:

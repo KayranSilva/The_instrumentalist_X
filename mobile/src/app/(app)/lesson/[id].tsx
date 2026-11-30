@@ -7,6 +7,7 @@ import { AudioPlayer, EmbedPlayer, VideoPlayer } from "@/components/players";
 import { Button, ErrorState, Loading, Notice } from "@/components/ui";
 import { completeContent, fetchLesson, type Lesson } from "@/lib/content";
 import { friendlyError } from "@/lib/errors";
+import { hasExercise } from "@/lib/exercise";
 import { colors, radius } from "@/theme";
 
 function Media({ lesson }: { lesson: Lesson }) {
@@ -31,10 +32,13 @@ export default function LessonPlayer() {
   const [error, setError] = useState("");
   const [completing, setCompleting] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [practice, setPractice] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setLesson(await fetchLesson(id));
+      const [item, withExercise] = await Promise.all([fetchLesson(id), hasExercise(id)]);
+      setLesson(item);
+      setPractice(withExercise);
       setError("");
     } catch (err) {
       setError(friendlyError(err, "Não foi possível carregar a aula."));
@@ -72,6 +76,13 @@ export default function LessonPlayer() {
     <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: lesson.type }} />
       <Media lesson={lesson} />
+      {practice && (
+        <View style={styles.practice}>
+          <Text style={styles.practiceTitle}>🎤 Praticar com microfone</Text>
+          <Text style={styles.practiceText}>Toque junto com o exercício e receba um relatório com acertos e tempo. Vale XP.</Text>
+          <Button title="Praticar agora" onPress={() => router.push({ pathname: "/practice/[id]", params: { id: lesson.id } })} />
+        </View>
+      )}
       <View style={{ gap: 6 }}>
         <Text style={styles.title}>{lesson.title}</Text>
         <Text style={styles.meta}>{meta}</Text>
@@ -94,4 +105,7 @@ const styles = StyleSheet.create({
   description: { color: colors.ink, fontSize: 15, lineHeight: 22 },
   done: { borderRadius: radius.md, paddingVertical: 14, alignItems: "center", backgroundColor: colors.lavender100 },
   doneText: { color: colors.success, fontWeight: "800", fontSize: 16 },
+  practice: { backgroundColor: colors.violet800, borderRadius: radius.md, padding: 16, gap: 8 },
+  practiceTitle: { color: colors.white, fontWeight: "800", fontSize: 16 },
+  practiceText: { color: colors.violet300, fontSize: 14, lineHeight: 20 },
 });

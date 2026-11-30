@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Instrumentalist — Administração</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
@@ -80,6 +79,13 @@
             <section class="exercise-box" id="exerciseBox" hidden>
               <label class="check-field"><input type="checkbox" id="exerciseEnabled"> <span>Exercício com reconhecimento de áudio <small>(o aluno toca com o microfone e recebe um relatório)</small></span></label>
               <div id="exerciseBody" hidden>
+                <label class="field" id="exerciseKindField"><span>Tipo de exercício</span>
+                  <select id="exerciseKind">
+                    <option value="notes">Notas</option>
+                    <option value="chords_free">Acordes — sequência livre</option>
+                    <option value="chords_song">Acordes — música</option>
+                  </select>
+                </label>
                 <p class="hint" id="referenceInfo"></p>
                 <label class="field" id="referenceField" hidden><span id="referenceLabel">Áudio de referência <i>*</i></span><input id="referenceFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,video/mp4,video/webm,video/quicktime,.mp3,.wav,.ogg,.mp4,.webm,.mov"><small class="hint" id="referenceHint">A aula usa link: envie um áudio curto com o exercício tocado.</small></label>
                 <div class="exercise-actions">
@@ -88,15 +94,42 @@
                 </div>
                 <div class="upload-progress" id="analyzeProgress" hidden><div class="upload-progress-bar" id="analyzeProgressBar"></div><span id="analyzeProgressLabel">Analisando… 0%</span></div>
                 <div class="exercise-preview" id="exercisePreview" hidden></div>
-                <div class="note-chips" id="noteChips" aria-label="Gabarito de notas"></div>
-                <div class="note-editor" id="noteEditor" hidden>
-                  <span>Nota <b id="noteEditorIndex"></b></span>
-                  <select id="noteName" aria-label="Nota"></select>
-                  <select id="noteOctave" aria-label="Oitava"></select>
-                  <button type="button" class="text-button" id="noteDone">OK</button>
+                <div id="notesEditor">
+                  <div class="note-chips" id="noteChips" aria-label="Gabarito de notas"></div>
+                  <div class="note-editor" id="noteEditor" hidden>
+                    <span>Nota <b id="noteEditorIndex"></b></span>
+                    <select id="noteName" aria-label="Nota"></select>
+                    <select id="noteOctave" aria-label="Oitava"></select>
+                    <button type="button" class="text-button" id="noteDone">OK</button>
+                  </div>
+                  <label class="field"><span>Notas em texto</span><input id="notesText" autocomplete="off" spellcheck="false" placeholder="C4 D4 E4 F4 G4 A4 B4 C5"><small class="hint">Separe por espaço; sustenidos com # (ex.: F#3). Enter aplica.</small></label>
+                  <p class="hint" id="notesCounter"></p>
                 </div>
-                <label class="field"><span>Notas em texto</span><input id="notesText" autocomplete="off" spellcheck="false" placeholder="C4 D4 E4 F4 G4 A4 B4 C5"><small class="hint">Separe por espaço; sustenidos com # (ex.: F#3). Enter aplica.</small></label>
-                <p class="hint" id="notesCounter"></p>
+                <div id="chordsEditor" class="chords-editor" hidden>
+                  <div class="field-row" id="chordSongSettings">
+                    <label class="field"><span>Compasso</span><select id="chordMeter"><option value="4/4">4/4</option><option value="3/4">3/4</option></select></label>
+                    <div class="field"><span>Níveis oferecidos</span>
+                      <div class="chord-levels" id="chordLevels">
+                        <label><input type="checkbox" value="facil" checked> Fácil</label>
+                        <label><input type="checkbox" value="medio" checked> Médio</label>
+                        <label><input type="checkbox" value="dificil"> Difícil</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field" id="chordPatternField"><span>Batida <small>(clique nas casas para alternar ↓ ↑ ·)</small></span><div class="strum-grid" id="chordPattern"></div></div>
+                  <div class="note-chips" id="chordChips" aria-label="Gabarito de acordes"></div>
+                  <div class="note-editor" id="chordEditor" hidden>
+                    <span>Acorde <b id="chordEditorIndex"></b></span>
+                    <select id="chordRoot" aria-label="Tônica"></select>
+                    <select id="chordQuality" aria-label="Qualidade"></select>
+                    <label class="chord-bars" id="chordBarsField">× <input type="number" id="chordBars" min="1" max="200" step="1" aria-label="Compassos"> compassos</label>
+                    <button type="button" class="text-button" id="chordOwnPattern">Outra batida neste trecho</button>
+                    <button type="button" class="text-button" id="chordDone">OK</button>
+                    <div class="strum-grid" id="chordBarPattern" hidden></div>
+                  </div>
+                  <label class="field"><span>Acordes em texto</span><input id="chordsText" autocomplete="off" spellcheck="false" placeholder="C Am F G"><small class="hint" id="chordsTextHint"></small><small class="hint chord-text-error" id="chordsTextError" hidden></small></label>
+                  <p class="hint" id="chordsCounter"></p>
+                </div>
               </div>
             </section>
 
@@ -213,10 +246,15 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="js/session.js"></script>
+<script src="js/consent.js"></script>
 <script src="js/pitch.js"></script>
 <script src="js/exercise-score.js"></script>
+<script src="js/chord-theory.js"></script>
+<script src="js/chord.js"></script>
+<script src="js/chord-score.js"></script>
 <script src="js/metronome.js"></script>
 <script src="js/admin-plans.js"></script>
+<script src="js/admin-chords.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>

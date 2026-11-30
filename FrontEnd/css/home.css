@@ -1007,6 +1007,7 @@ button.instrument-card{
 }
 .player-fallback p{margin-bottom:16px;}
 .player-fallback .btn-primary{display:inline-block;}
+.player-fallback .player-prefs{display:block;margin:12px auto 0;}
 .player-description{margin-top:16px; font-size:14px; line-height:1.65; color:var(--ink); white-space:pre-line;}
 
 /* ---------- Seletor de instrumento ---------- */

@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Instrumentalist — Planos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/plans.css">
+<link rel="stylesheet" href="css/chat-widget.css">
 </head>
 <body>
 
@@ -136,7 +136,8 @@
       <fieldset class="choice-group">
         <legend>Como você quer pagar?</legend>
         <label class="choice"><input type="radio" name="method" value="pix" checked><span><b>Pix</b><small>Código copia e cola e QR Code</small></span></label>
-        <label class="choice"><input type="radio" name="method" value="credit_card"><span><b>Cartão de crédito</b><small>Número, validade e código de segurança</small></span></label>
+        <label class="choice"><input type="radio" name="method" value="credit_card"><span><b>Cartão de crédito</b><small>Checkout Mercado Pago configurado para crédito</small></span></label>
+        <label class="choice"><input type="radio" name="method" value="debit_card"><span><b>Cartão de débito</b><small>Checkout Mercado Pago configurado para débito</small></span></label>
       </fieldset>
       <div class="dialog-actions">
         <button class="link-btn" type="button" data-close>Cancelar</button>
@@ -154,37 +155,15 @@
       </div>
     </section>
 
-    <!-- Etapa 2a: cartão -->
-    <form id="cardForm" autocomplete="off" novalidate hidden>
-      <div class="pay-field">
-        <label for="cardNumber">Número do cartão <em id="cardBrand"></em></label>
-        <input id="cardNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23">
-        <small class="field-error" id="cardNumberError"></small>
-      </div>
-      <div class="pay-field">
-        <label for="cardName">Nome impresso no cartão</label>
-        <input id="cardName" type="text" autocomplete="off" placeholder="COMO ESTÁ NO CARTÃO" maxlength="60">
-        <small class="field-error" id="cardNameError"></small>
-      </div>
-      <div class="pay-row">
-        <div class="pay-field">
-          <label for="cardExpiry">Validade</label>
-          <input id="cardExpiry" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/AA" maxlength="5">
-          <small class="field-error" id="cardExpiryError"></small>
-        </div>
-        <div class="pay-field">
-          <label for="cardCvv">Código (CVV)</label>
-          <input id="cardCvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4">
-          <small class="field-error" id="cardCvvError"></small>
-        </div>
-      </div>
-
+    <!-- Etapa 2: checkout hospedado para cartões; os dados são digitados no Mercado Pago. -->
+    <section id="cardForm" hidden>
+      <p class="free-note" id="cardDescription">Ao continuar, você será levado ao checkout seguro do Mercado Pago. Os dados do cartão não passam pelo nosso site.</p>
       <p class="form-error" id="cardError" role="alert"></p>
       <div class="dialog-actions">
         <button class="link-btn" type="button" id="cardBack">Voltar</button>
-        <button class="btn-primary" id="cardSubmit" type="submit">Pagar</button>
+        <button class="btn-primary" id="cardSubmit" type="button">Continuar para o pagamento seguro</button>
       </div>
-    </form>
+    </section>
 
     <!-- Etapa 2b: Pix -->
     <section id="stepPix" hidden>
@@ -207,7 +186,7 @@
       <p class="form-error" id="pixError" role="alert"></p>
       <div class="dialog-actions dialog-actions--wrap">
         <button class="link-btn" type="button" id="pixBack">Voltar</button>
-        <button class="link-btn link-btn--danger" type="button" id="pixCancel">Cancelar pagamento</button>
+        <button class="link-btn" type="button" data-close>Fechar</button>
         <button class="btn-primary" type="button" id="pixRenew" hidden>Gerar novo código</button>
         <button class="btn-primary" type="button" id="pixPay">Já fiz o pagamento</button>
       </div>
@@ -260,6 +239,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/session.js"></script>
+<script src="js/consent.js"></script>
 <script src="js/plans.js"></script>
+<script src="js/chat-widget.js"></script>
 </body>
 </html>

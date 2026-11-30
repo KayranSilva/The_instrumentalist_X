@@ -4,7 +4,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsc -p tsconfig.json && node --test \"tests/*.test.js\""
+    "test": "tsc -p tsconfig.json && node --test \"tests/*.test.js\"",
+    "test:py": "python -m unittest discover -s tests -p \"test_*.py\""
   },
   "devDependencies": {
     "typescript": "^5.9.2"

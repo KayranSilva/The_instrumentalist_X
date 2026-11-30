@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Instrumentalist — SAC</title>
+<meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/sac.css">
+<link rel="stylesheet" href="css/chat-widget.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="home.html">
+      <span class="brand-mark">I</span>
+      <span class="brand-name">The Instrumentalist</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="home.html#lessons">Aulas</a>
+      <a href="community.html">Comunidade</a>
+      <a href="profile.html">Meu perfil</a>
+      <a href="home.html#instruments">Instrumentos</a>
+      <a href="home.html#journey">Minha jornada</a>
+      <a href="plans.html">Planos</a>
+      <a href="sac.html" class="active" aria-current="page">SAC</a>
+      <a href="admin.html" class="nav-admin" id="navAdmin" hidden>Painel administrativo</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="user-menu-wrap">
+        <button class="user-chip" id="userChip" type="button" aria-expanded="false" aria-haspopup="menu">
+          <span class="avatar" id="userAvatar" aria-hidden="true"></span>
+          <span class="user-name" id="userName"></span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu">
+          <div class="user-menu-head">
+            <b id="menuName"></b>
+            <span id="menuEmail"></span>
+          </div>
+          <a class="logout-button" href="admin.html" id="menuAdmin" role="menuitem" hidden>Painel administrativo</a>
+          <button class="logout-button logout-button--danger" id="logoutButton" type="button" role="menuitem">Sair da conta</button>
+        </div>
+      </div>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="sac-hero">
+    <div class="sac-hero-inner">
+      <span class="kicker">SAC · Atendimento ao aluno</span>
+      <h1>Como podemos ajudar?</h1>
+      <p>Encontre respostas rápidas sobre conta, aulas, prática, planos e muito mais. Se não achar o que procura, fale com o assistente no botão do canto da tela.</p>
+      <div class="faq-search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="faqSearch">Buscar nas perguntas frequentes</label>
+        <input id="faqSearch" type="search" placeholder="Buscar uma dúvida (ex.: senha, XP, Pix)" autocomplete="off" aria-describedby="faqStatus">
+      </div>
+    </div>
+  </section>
+
+  <section class="sac-main" aria-labelledby="faqTitle">
+    <div class="faq-card">
+      <div class="faq-head">
+        <div>
+          <h2 id="faqTitle">Perguntas frequentes</h2>
+          <p>Escolha um tópico ou use a busca.</p>
+        </div>
+        <p class="faq-status" id="faqStatus" role="status" aria-live="polite"></p>
+      </div>
+
+      <nav class="faq-topics" id="faqTopics" aria-label="Tópicos das perguntas"></nav>
+
+      <div class="faq-list" id="faqList"></div>
+
+      <div class="faq-empty" id="faqEmpty" hidden>
+        <p><b>Nenhuma pergunta encontrada.</b> Tente outras palavras ou pergunte direto ao assistente.</p>
+        <button class="btn-primary" type="button" data-open-chat data-with-search>Perguntar ao assistente</button>
+      </div>
+    </div>
+
+    <aside class="sac-cta" aria-labelledby="ctaTitle">
+      <div>
+        <h2 id="ctaTitle">Não encontrou sua resposta?</h2>
+        <p>O assistente responde dúvidas sobre a plataforma e sobre música, mostrando de onde veio cada informação.</p>
+      </div>
+      <button class="btn-primary" type="button" data-open-chat>Falar com o assistente</button>
+    </aside>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="brand" href="home.html">
+      <span class="brand-mark brand-mark--sm">I</span>
+      <span class="brand-name brand-name--dark">The Instrumentalist</span>
+    </a>
+    <nav class="footer-links">
+      <a href="home.html#lessons">Aulas</a>
+      <a href="community.html">Comunidade</a>
+      <a href="home.html#instruments">Instrumentos</a>
+      <a href="home.html#journey">Minha jornada</a>
+      <a href="plans.html">Planos</a>
+      <a href="sac.html">SAC</a>
+    </nav>
+    <span class="footer-copy">© The Instrumentalist</span>
+  </div>
+</footer>
+
+<script src="js/session.js"></script>
+<script src="js/consent.js"></script>
+<script src="js/chat-widget.js"></script>
+<script src="js/sac.js"></script>
+</body>
+</html>

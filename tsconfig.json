@@ -6,7 +6,7 @@
     "strict": true,
     "noEmitOnError": true,
     "rootDir": "FrontEnd/src",
-    "outDir": "FrontEnd",
+    "outDir": "FrontEnd/js",
     "forceConsistentCasingInFileNames": true
   },
   "exclude": [],

@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perfil — The Instrumentalist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
   <link rel="stylesheet" href="css/community.css">
   <link rel="stylesheet" href="css/community-theme.css">
+<link rel="stylesheet" href="css/chat-widget.css">
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,7 @@
         <a href="home.html">Início</a>
         <a href="community.html">Comunidade</a>
         <a class="active" href="profile.html">Meu perfil</a>
-        <a href="home.html#lessons">Aulas</a>
+        <a href="home.html#lessons">Aulas</a><a href="sac.html">SAC</a>
       </nav>
       <button id="logout" class="quiet" type="button">Sair</button>
     </div>
@@ -29,12 +29,106 @@
       <div class="empty">Carregando perfil…</div>
     </section>
     <p id="profileFeedback" class="profile-feedback" role="status" hidden></p>
+
+    <section id="accountSettings" class="account-settings panel" hidden>
+      <div class="section-title">
+        <div><h2>Editar minhas informações</h2><p>Atualize como você aparece na plataforma e os dados da sua conta.</p></div>
+      </div>
+
+      <form id="profileForm" class="account-form" novalidate>
+        <h3>Perfil</h3>
+        <div class="account-grid">
+          <label class="account-field">
+            <span>Nome de exibição</span>
+            <input id="fieldName" name="display_name" type="text" maxlength="80" autocomplete="name" required>
+          </label>
+          <label class="account-field">
+            <span>Instrumento principal</span>
+            <select id="fieldInstrument" name="instrument_slug"></select>
+          </label>
+          <label class="account-field account-field-wide">
+            <span>Link da foto de perfil <small>(opcional, https://…)</small></span>
+            <input id="fieldAvatar" name="avatar_url" type="url" maxlength="500" placeholder="https://exemplo.com/minha-foto.jpg">
+          </label>
+        </div>
+        <p class="account-message" data-for="profileForm" role="status" hidden></p>
+        <div class="account-actions"><button class="primary" type="submit">Salvar perfil</button></div>
+      </form>
+
+      <form id="emailForm" class="account-form" novalidate>
+        <h3>E-mail</h3>
+        <p class="account-hint">E-mail atual: <strong id="currentEmail">—</strong><span id="pendingEmail" hidden></span></p>
+        <div class="account-grid">
+          <label class="account-field">
+            <span>Novo e-mail</span>
+            <input id="fieldEmail" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label class="account-field">
+            <span>Senha atual</span>
+            <input name="current_password" type="password" autocomplete="current-password" required>
+          </label>
+        </div>
+        <p class="account-message" data-for="emailForm" role="status" hidden></p>
+        <div class="account-actions"><button class="primary" type="submit">Alterar e-mail</button></div>
+      </form>
+
+      <form id="passwordForm" class="account-form" novalidate>
+        <h3>Senha</h3>
+        <div class="account-grid">
+          <label class="account-field">
+            <span>Senha atual</span>
+            <input name="current_password" type="password" autocomplete="current-password" required>
+          </label>
+          <label class="account-field">
+            <span>Nova senha</span>
+            <input name="new_password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          </label>
+          <label class="account-field">
+            <span>Confirmar nova senha</span>
+            <input name="confirm_password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          </label>
+        </div>
+        <p class="account-message" data-for="passwordForm" role="status" hidden></p>
+        <div class="account-actions"><button class="primary" type="submit">Alterar senha</button></div>
+      </form>
+
+      <section id="privacySection" class="account-form" aria-labelledby="privacyTitle">
+        <h3 id="privacyTitle">Privacidade e dados</h3>
+        <p class="account-hint">Seus direitos pela LGPD. Veja a <a href="privacidade.html">Política de Privacidade</a> e os
+        <a href="termos.html">Termos de Uso</a>.</p>
+        <div class="privacy-actions">
+          <button class="quiet" type="button" id="exportData">Baixar meus dados (JSON)</button>
+          <button class="quiet" type="button" data-consent-open>Preferências de cookies</button>
+        </div>
+        <p class="account-message" data-for="privacySection" role="status" hidden></p>
+      </section>
+
+      <form id="deleteForm" class="account-form account-danger" novalidate>
+        <h3>Excluir minha conta</h3>
+        <p class="account-hint">A exclusão é definitiva: apaga seu perfil, progresso, publicações, comentários, grupos que você
+        criou, assinaturas e histórico. Se quiser, baixe seus dados antes.</p>
+        <div class="account-grid">
+          <label class="account-field">
+            <span>Senha atual</span>
+            <input name="current_password" type="password" autocomplete="current-password" required>
+          </label>
+          <label class="account-field">
+            <span>Digite EXCLUIR para confirmar</span>
+            <input name="confirmation" type="text" autocomplete="off" required>
+          </label>
+        </div>
+        <p class="account-message" data-for="deleteForm" role="status" hidden></p>
+        <div class="account-actions"><button class="primary danger" type="submit">Excluir minha conta</button></div>
+      </form>
+    </section>
     <section class="feed-section profile-feed">
       <div class="section-title"><div><h2 id="profileFeedTitle">Publicações</h2><p>Ideias, conquistas e músicas compartilhadas.</p></div></div>
       <div id="profileFeed" class="stack"><div class="empty">Carregando publicações…</div></div>
     </section>
   </main>
   <script src="js/session.js"></script>
+<script src="js/consent.js"></script>
   <script src="js/profile.js"></script>
+<script src="js/chat-widget.js"></script>
 </body>
 </html>

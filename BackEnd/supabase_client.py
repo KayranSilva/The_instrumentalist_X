@@ -49,7 +49,7 @@ _MESSAGE_TRANSLATIONS = (
     ("user already registered", "Este e-mail já está cadastrado."),
     ("already been registered", "Este e-mail já está cadastrado."),
     ("new password should be different", "A nova senha precisa ser diferente da anterior."),
-    ("password should be at least", "A senha deve ter pelo menos 6 caracteres."),
+    ("password should be at least", "A senha não atende aos requisitos mínimos de segurança."),
     ("for security purposes", "Aguarde alguns segundos antes de tentar novamente."),
     ("rate limit", "Muitas tentativas. Aguarde alguns minutos e tente de novo."),
     ("invalid refresh token", "Sessão expirada. Faça login novamente."),
@@ -136,11 +136,14 @@ def rest_upsert(
     token: Optional[str],
     rows: List[Dict[str, Any]],
     on_conflict: Optional[str] = None,
+    ignore_duplicates: bool = False,
 ) -> List[Dict[str, Any]]:
+    """INSERT ... ON CONFLICT. Com ignore_duplicates não precisa de permissão de UPDATE."""
     params = {"on_conflict": on_conflict} if on_conflict else {}
     query = urlencode(params)
     url = f"{SUPABASE_URL}/rest/v1/{table}" + (f"?{query}" if query else "")
-    headers = {"Prefer": "resolution=merge-duplicates,return=representation"}
+    resolution = "ignore-duplicates" if ignore_duplicates else "merge-duplicates"
+    headers = {"Prefer": f"resolution={resolution},return=representation"}
     data, _ = _request("POST", url, token=token, body=rows, extra_headers=headers)
     return data if isinstance(data, list) else []
 

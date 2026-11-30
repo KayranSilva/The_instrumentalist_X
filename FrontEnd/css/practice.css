@@ -102,6 +102,18 @@ button{font:inherit;cursor:pointer}
 .problems{margin:0 0 20px;padding-left:20px;line-height:1.7;font-size:14px}
 .actions{margin-top:8px}
 
+/* Exercícios de acordes */
+.chip--bar{min-width:76px}
+.strum-pattern{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;white-space:nowrap}
+.chip .strum-pattern{font-size:12px}
+.chip.is-current small{color:#e6ddfb}
+.strum{font-style:normal;color:var(--ink-soft)}
+.strum--ok{color:var(--ok);font-weight:700}
+.strum--timing{color:var(--timing);font-weight:700}
+.strum--missing{color:var(--missing);opacity:.55}
+.notice--warn{background:var(--timing-bg)}
+.score-grid--single{grid-template-columns:1fr}
+
 @media (max-width:560px){
   .card{padding:20px 16px}
   h1{font-size:24px}

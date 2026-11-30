@@ -37,8 +37,9 @@
             return;
         error("passwordError", "");
         error("confirmPasswordError", "");
-        if (passwordInput.value.length < 6) {
-            error("passwordError", "A senha deve ter pelo menos 6 caracteres.");
+        const problem = AppSession.passwordProblem(passwordInput.value);
+        if (problem) {
+            error("passwordError", problem);
             return;
         }
         if (passwordInput.value !== confirmInput.value) {

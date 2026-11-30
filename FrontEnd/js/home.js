@@ -251,7 +251,7 @@
         setText("statLevel", `Nível ${journey.level}`);
         setText("levelNumber", String(journey.level));
         setText("levelTitle", levelTitle(journey.level));
-        setText("levelMessage", `Faltam ${missing} XP para o nível ${journey.level + 1}. Cada conteúdo concluído vale 20 XP.`);
+        setText("levelMessage", `Faltam ${missing} XP para o nível ${journey.level + 1}. Conteúdo concluído: +20 XP; prática válida: +5 XP e até +3 XP de bônus.`);
         setText("levelLabel", `${journey.xp_in_level} / ${journey.xp_per_level} XP · ${journey.xp_total.toLocaleString("pt-BR")} XP no total`);
         (_a = $("levelRing")) === null || _a === void 0 ? void 0 : _a.style.setProperty("--ring", String(percent));
         const bar = $("levelProgress");
@@ -266,8 +266,8 @@
         setText("streakNote", journey.streak
             ? practicedToday
                 ? `Você está há ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos praticando. Continue amanhã!`
-                : `Conclua uma aula hoje para manter seus ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos.`
-            : "Conclua uma aula hoje para começar sua sequência.");
+                : `Conclua uma aula ou prática válida hoje para manter seus ${journey.streak} ${journey.streak === 1 ? "dia" : "dias"} seguidos.`
+            : "Conclua uma aula ou prática válida hoje para começar sua sequência.");
         const badges = $("badgesGrid");
         if (badges) {
             badges.innerHTML = journey.badges.length
@@ -285,7 +285,7 @@
                     + `<span class="avatar avatar--sm" aria-hidden="true">${esc(AppSession.initial(entry.name))}</span>`
                     + `<span class="lb-name">${esc(entry.name)}${entry.is_you ? " (você)" : ""}</span>`
                     + `<span class="lb-xp">${entry.xp.toLocaleString("pt-BR")} XP</span></li>`).join("")
-                : '<li class="leaderboard-empty">Conclua aulas para aparecer no ranking.</li>';
+                : '<li class="leaderboard-empty">Conclua aulas ou práticas para aparecer no ranking.</li>';
         }
     }
     function render(data) {
@@ -329,6 +329,28 @@
             }
             case "youtube":
             case "vimeo":
+                // Player de terceiros (recebe o IP do visitante): só com consentimento.
+                if (!Consent.allowsExternal()) {
+                    wrap.className = "player-fallback";
+                    const text = document.createElement("p");
+                    text.textContent = `Este vídeo é exibido pelo ${lesson.media_kind === "youtube" ? "YouTube" : "Vimeo"}, que recebe seu endereço IP e pode usar cookies próprios.`;
+                    const allow = document.createElement("button");
+                    allow.type = "button";
+                    allow.className = "btn-primary";
+                    allow.textContent = "Permitir conteúdo de terceiros e carregar";
+                    allow.addEventListener("click", () => {
+                        Consent.allowExternal();
+                        wrap.replaceWith(buildMedia(lesson));
+                    });
+                    const prefs = document.createElement("button");
+                    prefs.type = "button";
+                    prefs.className = "link-btn player-prefs";
+                    prefs.textContent = "Ver preferências";
+                    prefs.addEventListener("click", () => Consent.openPreferences());
+                    wrap.append(text, allow, prefs);
+                    return wrap;
+                }
+            // falls through
             case "pdf": {
                 const frame = document.createElement("iframe");
                 frame.src = url;

@@ -1,0 +1,2 @@
+# Dependências só dos scripts de ingestão (tools/ingest). O servidor (BackEnd/) usa apenas a biblioteca padrão.
+pypdf>=5,<7

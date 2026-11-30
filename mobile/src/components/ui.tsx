@@ -159,6 +159,23 @@ export function RolePill({ role }: { role: string }) {
   );
 }
 
+const PILL_TONES = {
+  ok: { backgroundColor: "#e3f4ea", color: colors.success },
+  warn: { backgroundColor: "#fdf3dc", color: "#9a6b00" },
+  bad: { backgroundColor: "#fbe4e4", color: colors.danger },
+  neutral: { backgroundColor: colors.lavender100, color: colors.inkSoft },
+};
+
+/** Etiqueta de situação (assinatura/pagamento). */
+export function StatusPill({ label, tone }: { label: string; tone: keyof typeof PILL_TONES }) {
+  const palette = PILL_TONES[tone];
+  return (
+    <View style={[styles.status, { backgroundColor: palette.backgroundColor }]}>
+      <Text style={[styles.statusText, { color: palette.color }]}>{label}</Text>
+    </View>
+  );
+}
+
 export function Loading() {
   return (
     <View style={styles.center}>
@@ -212,4 +229,6 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: "800", color: colors.ink },
   pill: { backgroundColor: colors.yellow400, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   pillText: { color: colors.violet900, fontWeight: "800", fontSize: 11 },
+  status: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  statusText: { fontWeight: "800", fontSize: 12 },
 });
