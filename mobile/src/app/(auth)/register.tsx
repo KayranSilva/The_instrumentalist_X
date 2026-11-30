@@ -1,11 +1,13 @@
+import * as Linking from "expo-linking";
 import { Link, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Field, Notice } from "@/components/ui";
 import { fetchInstruments, type Instrument } from "@/lib/content";
 import { friendlyError } from "@/lib/errors";
+import { LEGAL_VERSION, passwordProblem, PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { supabase } from "@/lib/supabase";
 import { colors, radius } from "@/theme";
 
@@ -19,7 +21,16 @@ const FALLBACK_INSTRUMENTS: Instrument[] = [
   { slug: "violao", name: "Violão" }, { slug: "violino", name: "Violino" },
 ];
 
-type Errors = { name?: string; email?: string; password?: string; confirm?: string; instrument?: string; form?: string };
+type Errors = { name?: string; email?: string; password?: string; confirm?: string; instrument?: string; terms?: string; form?: string };
+
+function Check({ checked, onChange, children }: { checked: boolean; onChange: (value: boolean) => void; children: ReactNode }) {
+  return (
+    <Pressable onPress={() => onChange(!checked)} accessibilityRole="checkbox" accessibilityState={{ checked }} style={styles.check}>
+      <View style={[styles.box, checked && styles.boxOn]}>{checked ? <Text style={styles.tick}>✓</Text> : null}</View>
+      <Text style={styles.checkText}>{children}</Text>
+    </Pressable>
+  );
+}
 
 export default function Register() {
   const [instruments, setInstruments] = useState<Instrument[]>(FALLBACK_INSTRUMENTS);
@@ -28,6 +39,8 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [instrument, setInstrument] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptAge, setAcceptAge] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
@@ -41,10 +54,11 @@ export default function Register() {
     const next: Errors = {};
     if (cleanName.length < 2 || cleanName.length > 80) next.name = "Informe seu nome (2 a 80 caracteres).";
     if (!EMAIL_PATTERN.test(cleanEmail)) next.email = "Digite um e-mail válido.";
-    if (password.length < 6) next.password = "A senha deve ter pelo menos 6 caracteres.";
-    else if (password.length > 72) next.password = "A senha pode ter no máximo 72 caracteres.";
+    const problem = passwordProblem(password);
+    if (problem) next.password = problem;
     if (confirm !== password) next.confirm = "As senhas não conferem.";
     if (!instrument) next.instrument = "Escolha um instrumento.";
+    if (!acceptTerms || !acceptAge) next.terms = "Para criar a conta, marque as duas confirmações.";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -54,7 +68,8 @@ export default function Register() {
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,
-      options: { data: { name: cleanName, instrument } },
+      // terms_version: o trigger record_signup_consent registra o aceite (LGPD).
+      options: { data: { name: cleanName, instrument, terms_version: LEGAL_VERSION, consent_source: "mobile" } },
     });
     setLoading(false);
 
@@ -90,7 +105,7 @@ export default function Register() {
               placeholder="voce@exemplo.com" keyboardType="email-address" autoCapitalize="none"
               autoComplete="email" textContentType="emailAddress" />
             <Field label="Senha" value={password} onChangeText={setPassword} error={errors.password}
-              placeholder="Mínimo de 6 caracteres" secure autoComplete="new-password" textContentType="newPassword" />
+              placeholder="8+ caracteres, letras e números" secure autoComplete="new-password" textContentType="newPassword" />
             <Field label="Confirmar senha" value={confirm} onChangeText={setConfirm} error={errors.confirm}
               placeholder="Repita a senha" secure autoComplete="new-password" textContentType="newPassword" />
 
@@ -113,6 +128,18 @@ export default function Register() {
                 })}
               </View>
               {errors.instrument ? <Text style={styles.error}>{errors.instrument}</Text> : null}
+            </View>
+
+            <View style={{ gap: 10 }}>
+              <Check checked={acceptTerms} onChange={setAcceptTerms}>
+                Li e aceito os{" "}
+                <Text style={styles.link} onPress={() => Linking.openURL(TERMS_URL)}>Termos de Uso</Text> e a{" "}
+                <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_URL)}>Política de Privacidade</Text>.
+              </Check>
+              <Check checked={acceptAge} onChange={setAcceptAge}>
+                Tenho 18 anos ou mais, ou uso a plataforma com autorização do meu responsável legal.
+              </Check>
+              {errors.terms ? <Text style={styles.error}>{errors.terms}</Text> : null}
             </View>
 
             <Button title="Criar conta" onPress={submit} loading={loading} />
@@ -144,4 +171,9 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13 },
   footer: { textAlign: "center", color: colors.inkSoft, fontSize: 15 },
   link: { color: colors.violet700, fontWeight: "700" },
+  check: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.violet300, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  boxOn: { backgroundColor: colors.violet700, borderColor: colors.violet700 },
+  tick: { color: colors.white, fontWeight: "800", fontSize: 13 },
+  checkText: { flex: 1, color: colors.ink, fontSize: 14, lineHeight: 20 },
 });
