@@ -1,4 +1,4 @@
-"""Configuração do chatbot (beta), lida do .env e validada na inicialização.
+"""Configuração do chatbot, lida do .env e validada na inicialização.
 
 As mensagens de erro citam o NOME da variável, nunca o valor: a chave da NVIDIA não aparece em log.
 Se a configuração estiver inválida, o site continua funcionando e a rota /chat responde 503.

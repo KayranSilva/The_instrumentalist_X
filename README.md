@@ -72,7 +72,7 @@ O projeto usa o Supabase para autenticação e dados. Antes de rodar qualquer co
    - `20261108000000_plans_and_simulated_payments.sql`
    - `20261108000100_cancel_subscription.sql`
    - `20261109000000_practice_xp.sql` (XP da prática com microfone)
-   - `20261129000000_chatbot_rag.sql` (chatbot beta: base de conhecimento com pgvector e limite de mensagens — veja [Chatbot (beta)](#chatbot-beta-no-sac))
+   - `20261129000000_chatbot_rag.sql` (chatbot: base de conhecimento com pgvector e limite de mensagens — veja [Chatbot](#chatbot-no-sac))
 
 3. (Opcional) Rode `supabase/seed.sql` para ter aulas de exemplo em todos os instrumentos.
 
@@ -208,13 +208,13 @@ npm run typecheck
 - Cadastro: o app envia `name` e `instrument` nos metadados, como o site, e o trigger cria o perfil. Se o Supabase exigir confirmação de e-mail, o link abre o site; depois é só entrar no app.
 - As regras são as mesmas do site: o app fala direto com o Supabase e o RLS decide o que cada papel pode fazer.
 
-## Chatbot (beta) no SAC
+## Chatbot no SAC
 
-A página `sac.html` (link **SAC** no menu do aluno) tem um assistente em **versão beta/demonstração**. Ele responde dúvidas sobre o uso da plataforma e sobre música **só com base nas fontes** — o guia da plataforma e as 21 fontes musicais — e mostra de onde veio cada informação (título e página, ou seção do guia). Se não encontrar a resposta, diz que não encontrou. A conversa não é salva.
+O assistente abre pelo botão redondo no canto inferior direito (Início, SAC, Planos, Comunidade e Perfil); a página `sac.html` (link **SAC** no menu do aluno) traz também as perguntas frequentes por tópico. Ele responde dúvidas sobre o uso da plataforma e sobre música **só com base nas fontes** — o guia da plataforma e as 21 fontes musicais — e mostra de onde veio cada informação (título e página, ou seção do guia). Se não encontrar a resposta, diz que não encontrou. A conversa não é salva.
 
 **Como funciona (RAG, sem nada pesado na sua máquina):** a pergunta vira um vetor pela API do NVIDIA NIM, o Supabase (pgvector) busca os 20 trechos mais parecidos, o reranker do NIM escolhe até 5 relevantes e só então o modelo de linguagem responde usando esses trechos. Sem trecho relevante, o modelo nem é chamado. Proteções no servidor (`BackEnd/chat_guardrails.py`): limite de 600 caracteres, retirada de e-mail/CPF/telefone antes do envio, resposta fixa com CVV 188/SAMU 192 em relato de sofrimento, recusa de assuntos técnicos e de tentativas de mudar as instruções, citação obrigatória e bloqueio de vazamento do prompt, de caminhos e de chaves.
 
-> ⚠️ **Acesso gratuito do NVIDIA NIM é um *trial*:** pelos *NVIDIA API Trial Terms of Service*, ele serve para testes e avaliação internos, não para produção. Por isso o chatbot está em beta. Antes de abrir para alunos reais, escolha um provedor de produção — a API é compatível com OpenAI, então basta trocar `NIM_BASE_URL`, os modelos e reprocessar a base.
+> ⚠️ **Acesso gratuito do NVIDIA NIM é um *trial*:** pelos *NVIDIA API Trial Terms of Service*, ele serve para testes e avaliação internos, não para produção. Antes de abrir para alunos reais, escolha um provedor de produção — a API é compatível com OpenAI, então basta trocar `NIM_BASE_URL`, os modelos e reprocessar a base.
 
 ### Configurar
 

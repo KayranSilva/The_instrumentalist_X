@@ -16,6 +16,9 @@ from urllib.request import Request, urlopen
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
 MAX_RETRIES = 2
+# O rerank do trial às vezes leva ~50 s para "acordar": desiste cedo e o chatbot
+# segue com a ordem da busca vetorial, em vez de deixar o aluno esperando.
+RERANK_TIMEOUT_SECONDS = 12
 TIMEOUT_SECONDS = 30
 
 
@@ -65,7 +68,8 @@ def _limiter(per_minute: int) -> RateLimiter:
         return _limiters[per_minute]
 
 
-def _post(url: str, body: Dict[str, Any], config, wait_seconds: float = 10.0) -> Dict[str, Any]:
+def _post(url: str, body: Dict[str, Any], config, wait_seconds: float = 10.0,
+          timeout: float = TIMEOUT_SECONDS, retries: int = MAX_RETRIES) -> Dict[str, Any]:
     data = json.dumps(body).encode("utf-8")
     headers = {
         "Authorization": f"Bearer {config.api_key}",
@@ -73,14 +77,14 @@ def _post(url: str, body: Dict[str, Any], config, wait_seconds: float = 10.0) ->
         "Accept": "application/json",
     }
     limiter = _limiter(config.global_rpm)
-    for attempt in range(MAX_RETRIES + 1):
+    for attempt in range(retries + 1):
         if not limiter.acquire(wait_seconds):
             raise NimError("Muitas pessoas estão usando o assistente agora. Tente de novo em instantes.", 503)
         try:
-            with urlopen(Request(url, data=data, headers=headers, method="POST"), timeout=TIMEOUT_SECONDS) as response:
+            with urlopen(Request(url, data=data, headers=headers, method="POST"), timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except HTTPError as error:
-            if error.code in RETRY_STATUS and attempt < MAX_RETRIES:
+            if error.code in RETRY_STATUS and attempt < retries:
                 retry_after = error.headers.get("Retry-After") if error.headers else None
                 try:
                     delay = min(float(retry_after), 5.0) if retry_after else 1.5 * (attempt + 1)
@@ -90,7 +94,7 @@ def _post(url: str, body: Dict[str, Any], config, wait_seconds: float = 10.0) ->
                 continue
             raise NimError(status=503 if error.code >= 500 or error.code == 429 else 502, http_code=error.code) from error
         except (URLError, TimeoutError, json.JSONDecodeError) as error:
-            if attempt < MAX_RETRIES:
+            if attempt < retries:
                 time.sleep(1.5 * (attempt + 1))
                 continue
             raise NimError() from error
@@ -124,7 +128,7 @@ def rerank(query: str, passages: Sequence[str], config) -> List[Tuple[int, float
         "query": {"text": query},
         "passages": [{"text": p} for p in passages],
         "truncate": "END",
-    }, config)
+    }, config, timeout=RERANK_TIMEOUT_SECONDS, retries=0)
     rankings = result.get("rankings")
     if not isinstance(rankings, list):
         raise NimError()

@@ -44,7 +44,23 @@ Na Comunidade, o aluno pode fazer publicações com texto e links de música ou 
 
 ## Planos e pagamentos
 
-A página Planos mostra os planos disponíveis, com nome, preço e duração definidos pela equipe da plataforma; os valores atuais devem ser consultados nessa página. O pagamento é simulado, por Pix ou cartão: não há cobrança real. As aulas continuam liberadas com ou sem assinatura. Uma assinatura ativa ou pendente pode ser cancelada na página Planos. Ao cancelar uma assinatura ativa, ela termina na hora, sem reembolso. Ao cancelar uma assinatura pendente, o pagamento pendente também é cancelado. Assinaturas já canceladas, expiradas ou com pagamento recusado não podem ser canceladas.
+A página Planos mostra os planos disponíveis, com nome, preço e duração definidos pela equipe da plataforma; os valores atuais devem ser consultados nessa página. As aulas continuam liberadas com ou sem assinatura. Os planos são contratados só no site.
+
+O pagamento é real e pode ser feito por Pix, cartão de crédito ou cartão de débito. Para contratar, o aluno escolhe o plano na página Planos, clica para contratar e escolhe a forma de pagamento. Planos gratuitos não pedem forma de pagamento: basta confirmar a ativação.
+
+## Pagamento por Pix
+
+No Pix, a plataforma gera uma cobrança do Banco do Brasil e mostra um QR Code e o código "Pix copia e cola", com o valor e o tempo restante para pagar (normalmente 30 minutos). O aluno abre o app do banco, paga com Pix e depois clica em "Já fiz o pagamento" para a plataforma conferir. Se o código expirar antes do pagamento, basta clicar em "Gerar novo código". Quando o pagamento é confirmado, a assinatura fica ativa.
+
+## Pagamento por cartão
+
+No cartão de crédito ou de débito, o aluno é levado ao checkout seguro do Mercado Pago, onde digita os dados do cartão. Os dados do cartão não passam pelo site da plataforma nem são guardados por ela. Ao terminar, o aluno volta para a página Planos, que mostra o resultado do pagamento: aprovado, pendente ou recusado. Se o cartão for recusado, a assinatura não é ativada e o aluno pode tentar de novo.
+
+## Assinaturas, renovação e cancelamento
+
+Na página Planos, a seção "Minhas assinaturas" mostra as contratações e a seção "Histórico de pagamentos" mostra todos os pagamentos, do mais recente para o mais antigo. Uma assinatura pode estar ativa, pendente, cancelada, expirada ou recusada. A renovação é manual: não há cobrança automática quando o plano termina; para continuar, o aluno contrata o plano de novo.
+
+Uma assinatura ativa ou pendente pode ser cancelada na página Planos, em "Cancelar assinatura". Ao cancelar uma assinatura ativa, ela termina na hora, e o cancelamento não gera reembolso automático. Ao cancelar uma assinatura pendente, o pagamento pendente também é cancelado. Assinaturas já canceladas, expiradas ou com pagamento recusado não podem ser canceladas. Se um pagamento for estornado ou contestado no banco ou no cartão, a assinatura ligada a ele é cancelada.
 
 ## App de celular
 
@@ -52,4 +68,6 @@ Existe um app de celular com quatro abas: Início (sequência, XP do mês, níve
 
 ## Atendimento (SAC)
 
-O SAC é a página de atendimento ao aluno, acessada pelo link "SAC" no menu do site. Nela fica este assistente, em versão beta (demonstração), que responde dúvidas sobre o uso da plataforma e sobre conhecimento musical com base nas fontes disponíveis. O assistente não altera assinaturas nem dados da conta: ele orienta e indica a tela certa. Quando não encontra a resposta nas fontes, ele avisa que não encontrou, em vez de supor. O uso do assistente tem um limite de mensagens por dia para cada aluno.
+O SAC é a página de atendimento ao aluno, acessada pelo link "SAC" no menu do site. Nela ficam as perguntas frequentes, separadas por tópicos (conta e acesso, instrumentos, aulas, XP, prática com microfone, comunidade, planos e pagamentos, app e assistente), com uma busca no topo.
+
+Este assistente abre pelo botão redondo no canto inferior direito da tela, disponível no SAC, na página inicial, na Comunidade, no perfil e em Planos. Ele responde dúvidas sobre o uso da plataforma e sobre conhecimento musical com base nas fontes disponíveis. O assistente não altera assinaturas, pagamentos nem dados da conta: ele orienta e indica a tela certa. Quando não encontra a resposta nas fontes, ele avisa que não encontrou, em vez de supor. O uso do assistente tem um limite de mensagens por dia para cada aluno. A conversa não é salva.

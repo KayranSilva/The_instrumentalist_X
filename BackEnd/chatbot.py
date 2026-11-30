@@ -1,4 +1,4 @@
-"""Orquestração do chatbot (beta): proteções -> cota -> cache -> busca -> rerank -> modelo -> validação.
+"""Orquestração do chatbot: proteções -> cota -> cache -> busca -> rerank -> modelo -> validação.
 
 O modelo só é chamado quando há trechos relevantes; sem eles, a resposta é o "não encontrei".
 As fontes mostradas ao aluno são montadas aqui, a partir dos trechos, nunca do texto do modelo.
@@ -19,6 +19,7 @@ from supabase_client import SupabaseError
 
 TOP_K = 20
 MAX_SOURCES = 5
+FALLBACK_SOURCES = 3
 CACHE_SIZE = 500
 CACHE_TTL_SECONDS = 24 * 3600
 
@@ -135,8 +136,13 @@ class Chatbot:
         rows = self.store.match_chunks(token, vector, guard.route_domains(question, previous), TOP_K)
         if not rows:
             return self._fixed("nao_encontrado", guard.NOT_FOUND)
-        ranked = self.nim.rerank(retrieval, [r["content"] for r in rows], self.config)
-        selected = [rows[i] for i, score in ranked if score >= self.config.min_rerank_score][:MAX_SOURCES]
+        try:
+            ranked = self.nim.rerank(retrieval, [r["content"] for r in rows], self.config)
+            selected = [rows[i] for i, score in ranked if score >= self.config.min_rerank_score][:MAX_SOURCES]
+        except NimError:
+            # Rerank lento ou fora do ar: usa os trechos mais parecidos da busca vetorial
+            # (já vêm ordenados). A checagem de citação abaixo continua valendo.
+            selected = rows[:FALLBACK_SOURCES]
         if not selected:
             return self._fixed("nao_encontrado", guard.NOT_FOUND)
 

@@ -15,6 +15,7 @@ import supabase_client
 from content import MAX_UPLOAD_MB, create_content, delete_content, is_uuid, list_content, list_teachers, update_content
 from exercise import delete_exercise, get_exercise, record_practice, save_exercise
 from homepage import complete_content, get_homepage_data
+import chatbot
 import community as community_api
 import plans as plans_api
 import payment_gateway as payments_api
@@ -612,13 +613,26 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             if not token:
                 return
 
+        if route == "/chat":
+            # O chat só aceita texto curto: recusa corpos grandes antes de ler.
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = 0
+            if length > chatbot.MAX_CHAT_BODY:
+                self.close_connection = True
+                self._send_json({"success": False, "message": "Mensagem grande demais."}, 413)
+                return
+
         parsed = self._parse_body()
         if parsed is None:
             return
 
         payload, upload = parsed
 
-        if route == "/payments/webhook/bb":
+        if route == "/chat":
+            response, status = chatbot.handle_chat(token, payload)
+        elif route == "/payments/webhook/bb":
             query = parse_qs(urlparse(self.path).query)
             response, status = payments_api.handle_bb_webhook(query.get("key", [""])[0], payload)
         elif route == "/payments/webhook/mp":
@@ -778,6 +792,10 @@ def run_server(host: str = "0.0.0.0", port: Optional[int] = None):
     port = port or int(os.getenv("PORT", "8001"))
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         print("AVISO: SUPABASE_URL/SUPABASE_ANON_KEY não configurados — copie .env.example para .env.")
+    import chat_config
+    chat_problems = chat_config.config_errors()
+    if chat_problems:
+        print("AVISO: chatbot (SAC) indisponível — revise no .env: " + "; ".join(chat_problems))
     server = ThreadingHTTPServer((host, port), LoginRequestHandler)
     print(f"The Instrumentalist rodando em http://localhost:{port}")
     try:
