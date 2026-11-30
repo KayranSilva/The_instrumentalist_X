@@ -1,11 +1,8 @@
-"""Planos, assinaturas e pagamentos simulados.
+"""Planos, assinaturas e histórico de pagamentos.
 
-Nenhum valor real é cobrado: a "contratação" só grava linhas no banco pela
-função SQL simulate_plan_purchase. O RLS continua sendo quem decide o que cada
-usuário pode ler ou gravar; aqui validamos a entrada, conferimos o papel de
-administrador (defesa extra) e montamos a resposta para o frontend.
-
-A assinatura NÃO bloqueia o acesso às aulas: este módulo não toca em conteúdo.
+As cobranças reais são iniciadas pelo módulo payment_gateway. Este módulo
+continua responsável por exibir planos, histórico e cancelar assinaturas.
+A assinatura não bloqueia o acesso às aulas nesta versão.
 """
 
 import re
@@ -20,8 +17,6 @@ from supabase_client import SupabaseError
 Response = Tuple[Dict[str, object], int]
 
 BILLING_PERIODS = {"monthly", "quarterly", "semiannual", "annual"}
-PAYMENT_METHODS = {"pix", "credit_card"}
-PAYMENT_RESULTS = {"approved", "rejected", "pending", "canceled"}
 
 MAX_PRICE = Decimal("99999999.99")  # limite de numeric(10, 2)
 MAX_NAME = 120
@@ -40,13 +35,6 @@ SUBSCRIPTION_COLUMNS = (
     "duration_days_snapshot,status,start_date,end_date,created_at"
 )
 PAYMENT_COLUMNS = "id,subscription_id,amount,payment_method,status,created_at"
-
-PURCHASE_MESSAGES = {
-    "approved": "Pagamento aprovado! Sua assinatura está ativa.",
-    "rejected": "Pagamento recusado.",
-    "pending": "Pagamento pendente. A assinatura ainda não está ativa.",
-    "canceled": "Pagamento cancelado.",
-}
 
 
 def _fail(message: str, status: int = 400, field: Optional[str] = None) -> Response:
@@ -258,25 +246,13 @@ def list_active_plans(token: str) -> Response:
 
 
 def purchase_plan(token: str, payload: Dict[str, Any]) -> Response:
-    """Contratação simulada. Preço e duração vêm do banco, nunca do navegador."""
-    plan_id = str(payload.get("plan_id") or "")
-    method = str(payload.get("payment_method") or "")
-    result = str(payload.get("result") or "")
-    if not is_uuid(plan_id):
-        return _fail("Plano não encontrado ou indisponível.", 404, "plan_id")
-    if method not in PAYMENT_METHODS:
-        return _fail("Escolha uma forma de pagamento válida.", 400, "payment_method")
-    if result not in PAYMENT_RESULTS:
-        return _fail("Resultado de pagamento inválido.", 400, "result")
-    try:
-        purchase = supabase_client.rpc("simulate_plan_purchase", token, {
-            "p_plan_id": plan_id,
-            "p_payment_method": method,
-            "p_result": result,
-        })
-    except SupabaseError as error:
-        return _fail(error.message, error.status)
-    return {"success": True, "message": PURCHASE_MESSAGES[result], "purchase": purchase}, 200
+    """Compatibilidade interna: novas compras passam pelo gateway real.
+
+    A rota HTTP é encaminhada por login.py a payment_gateway.create_purchase.
+    Não chamar simulate_plan_purchase para criar cobranças reais.
+    """
+    from payment_gateway import create_purchase
+    return create_purchase(token, payload)
 
 
 def cancel_my_subscription(token: str, payload: Dict[str, Any]) -> Response:

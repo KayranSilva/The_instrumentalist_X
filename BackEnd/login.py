@@ -15,10 +15,9 @@ import supabase_client
 from content import MAX_UPLOAD_MB, create_content, delete_content, is_uuid, list_content, list_teachers, update_content
 from exercise import delete_exercise, get_exercise, record_practice, save_exercise
 from homepage import complete_content, get_homepage_data
-import chat_config
-import chatbot
 import community as community_api
 import plans as plans_api
+import payment_gateway as payments_api
 from supabase_client import SupabaseError, bearer_token_from_header, translate_message
 
 SUPABASE_URL = supabase_client.SUPABASE_URL
@@ -571,6 +570,14 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             self._send_json(*get_exercise(token, route[len("/content/"):-len("/exercise")]))
             return
 
+        if route.startswith("/payments/") and route.count("/") == 2:
+            token = self._require_token()
+            if not token:
+                return
+            payment_id = route.rsplit("/", 1)[-1]
+            self._send_json(*payments_api.payment_status(token, payment_id))
+            return
+
         authenticated_routes = {
             "/me": current_user,
             "/admin/content": list_content,
@@ -596,7 +603,7 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         route = self._route()
 
-        public_routes = {"/register", "/login", "/recover", "/refresh"}
+        public_routes = {"/register", "/login", "/recover", "/refresh", "/payments/webhook/bb", "/payments/webhook/mp"}
         token = ""
 
         # Valida a sessão antes de aceitar um corpo potencialmente grande.
@@ -605,22 +612,25 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             if not token:
                 return
 
-        if route == "/chat":
-            try:
-                declared = int(self.headers.get("Content-Length") or 0)
-            except ValueError:
-                declared = 0
-            if declared > chatbot.MAX_CHAT_BODY:
-                self._send_json({"success": False, "message": "Mensagem grande demais."}, 413)
-                return
-
         parsed = self._parse_body()
         if parsed is None:
             return
 
         payload, upload = parsed
 
-        if route == "/register":
+        if route == "/payments/webhook/bb":
+            query = parse_qs(urlparse(self.path).query)
+            response, status = payments_api.handle_bb_webhook(query.get("key", [""])[0], payload)
+        elif route == "/payments/webhook/mp":
+            query = parse_qs(urlparse(self.path).query)
+            data_id = query.get("data.id", [""])[0] or str((payload.get("data") or {}).get("id") or "")
+            response, status = payments_api.handle_mp_webhook(
+                self.headers.get("x-signature", ""),
+                self.headers.get("x-request-id", ""),
+                data_id,
+                payload,
+            )
+        elif route == "/register":
             response, status = register_user(
                 payload.get("name", ""),
                 payload.get("email", ""),
@@ -669,14 +679,12 @@ class LoginRequestHandler(BaseHTTPRequestHandler):
             else:
                 response = complete_content(token, content_id)
                 status = 200 if response.get("success") else int(response.pop("status", 500) or 500)
-        elif route == "/chat":
-            response, status = chatbot.handle_chat(token, payload)
         elif route == "/admin/content":
             response, status = create_content(token, payload, upload)
         elif route == "/admin/plans":
             response, status = plans_api.create_plan(token, payload)
         elif route == "/plans/purchase":
-            response, status = plans_api.purchase_plan(token, payload)
+            response, status = payments_api.create_purchase(token, payload)
         elif route == "/my/subscriptions/cancel":
             response, status = plans_api.cancel_my_subscription(token, payload)
         elif route.startswith("/admin/users/") and route.endswith("/role"):
@@ -770,12 +778,6 @@ def run_server(host: str = "0.0.0.0", port: Optional[int] = None):
     port = port or int(os.getenv("PORT", "8001"))
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         print("AVISO: SUPABASE_URL/SUPABASE_ANON_KEY não configurados — copie .env.example para .env.")
-    chat_problems = chat_config.config_errors()
-    if chat_problems:
-        # Só nomes de variáveis, nunca valores.
-        print("AVISO: chatbot desativado (a rota /chat responde 503): " + " ".join(chat_problems))
-    else:
-        print("Chatbot (beta) configurado.")
     server = ThreadingHTTPServer((host, port), LoginRequestHandler)
     print(f"The Instrumentalist rodando em http://localhost:{port}")
     try:
