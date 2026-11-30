@@ -73,6 +73,17 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(r["kind"], "nao_encontrado")
         self.assertEqual(nim.calls["chat"], 0)
 
+    def test_slow_rerank_falls_back_to_vector_order(self):
+        class SlowRerank(FakeNim):
+            def rerank(self, query, passages, config):
+                self.calls["rerank"] += 1
+                raise NimError()
+        nim = SlowRerank()
+        r = bot(nim).answer("tok", "O que é uma escala maior?")
+        self.assertEqual(r["kind"], "resposta")
+        self.assertEqual(nim.calls["chat"], 1)
+        self.assertEqual(r["sources"][0]["titulo"], "Apostila de Teoria Musical")
+
     def test_answer_without_citation_is_replaced(self):
         r = bot(FakeNim(answer="O plano premium custa R$ 49,90.")).answer("tok", "Quanto custa o plano?")
         self.assertEqual(r["kind"], "nao_encontrado")

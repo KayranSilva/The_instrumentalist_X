@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/sac.css">
+<link rel="stylesheet" href="css/chat-widget.css">
 </head>
 <body>
 
@@ -59,43 +60,42 @@
     <div class="sac-hero-inner">
       <span class="kicker">SAC · Atendimento ao aluno</span>
       <h1>Como podemos ajudar?</h1>
-      <p>Tire dúvidas sobre o uso da plataforma e sobre música com o nosso assistente. Ele responde só com base no guia da plataforma e nas fontes musicais da nossa biblioteca, e mostra de onde veio cada informação.</p>
+      <p>Encontre respostas rápidas sobre conta, aulas, prática, planos e muito mais. Se não achar o que procura, fale com o assistente no botão do canto da tela.</p>
+      <div class="faq-search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="faqSearch">Buscar nas perguntas frequentes</label>
+        <input id="faqSearch" type="search" placeholder="Buscar uma dúvida (ex.: senha, XP, Pix)" autocomplete="off" aria-describedby="faqStatus">
+      </div>
     </div>
   </section>
 
-  <section class="sac-main" aria-labelledby="chatTitle">
-    <div class="chat-card">
-      <div class="chat-head">
+  <section class="sac-main" aria-labelledby="faqTitle">
+    <div class="faq-card">
+      <div class="faq-head">
         <div>
-          <h2 id="chatTitle">Assistente <span class="beta-badge">Beta</span></h2>
-          <p class="chat-note">Versão de demonstração: as respostas vêm só das fontes disponíveis e podem mudar enquanto a plataforma evolui.</p>
+          <h2 id="faqTitle">Perguntas frequentes</h2>
+          <p>Escolha um tópico ou use a busca.</p>
         </div>
-        <button class="link-btn" type="button" id="clearChat">Limpar conversa</button>
+        <p class="faq-status" id="faqStatus" role="status" aria-live="polite"></p>
       </div>
 
-      <ol class="chat-log" id="chatLog" aria-live="polite" aria-relevant="additions" aria-label="Conversa com o assistente"></ol>
+      <nav class="faq-topics" id="faqTopics" aria-label="Tópicos das perguntas"></nav>
 
-      <div class="chat-suggestions" id="chatSuggestions" role="group" aria-label="Sugestões de perguntas">
-        <button type="button" class="suggestion">Como ganho XP na plataforma?</button>
-        <button type="button" class="suggestion">Como troco meu instrumento principal?</button>
-        <button type="button" class="suggestion">Como funciona a prática com microfone?</button>
-        <button type="button" class="suggestion">O que é uma escala maior?</button>
-        <button type="button" class="suggestion">O que é musicoterapia?</button>
+      <div class="faq-list" id="faqList"></div>
+
+      <div class="faq-empty" id="faqEmpty" hidden>
+        <p><b>Nenhuma pergunta encontrada.</b> Tente outras palavras ou pergunte direto ao assistente.</p>
+        <button class="btn-primary" type="button" data-open-chat data-with-search>Perguntar ao assistente</button>
       </div>
-
-      <form class="chat-form" id="chatForm" novalidate>
-        <label class="sr-only" for="chatInput">Sua pergunta</label>
-        <textarea id="chatInput" rows="2" maxlength="600" placeholder="Escreva sua pergunta… (Enter envia, Shift+Enter quebra a linha)" aria-describedby="chatCounter chatHint"></textarea>
-        <div class="chat-form-foot">
-          <span class="chat-counter" id="chatCounter" aria-live="off">0/600</span>
-          <span class="chat-remaining" id="chatRemaining" aria-live="polite"></span>
-          <button class="btn-primary" type="submit" id="chatSend">Enviar</button>
-        </div>
-        <p class="form-error" id="chatError" role="alert"></p>
-      </form>
-
-      <p class="chat-hint" id="chatHint">Não compartilhe dados pessoais (CPF, telefone, senha). A conversa não é salva. Se você estiver passando por sofrimento emocional, ligue 188 (CVV) — em emergência, 192 (SAMU).</p>
     </div>
+
+    <aside class="sac-cta" aria-labelledby="ctaTitle">
+      <div>
+        <h2 id="ctaTitle">Não encontrou sua resposta?</h2>
+        <p>O assistente responde dúvidas sobre a plataforma e sobre música, mostrando de onde veio cada informação.</p>
+      </div>
+      <button class="btn-primary" type="button" data-open-chat>Falar com o assistente</button>
+    </aside>
   </section>
 
 </main>
@@ -119,6 +119,7 @@
 </footer>
 
 <script src="js/session.js"></script>
-<script src="js/chat.js"></script>
+<script src="js/chat-widget.js"></script>
+<script src="js/sac.js"></script>
 </body>
 </html>

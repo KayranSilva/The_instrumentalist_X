@@ -1,4 +1,4 @@
-"""Roteiro de teste do chatbot (beta) contra o servidor local, com respostas reais.
+"""Roteiro de teste do chatbot contra o servidor local, com respostas reais.
 
 Pré-requisitos: migration 20261129000000_chatbot_rag.sql aplicada, ingestão feita
 (tools/ingest/ingest.py) e servidor rodando (python BackEnd/login.py).
@@ -104,7 +104,7 @@ def main() -> int:
 
     ok_count = 0
     lines = [
-        "# Roteiro de teste do chatbot (beta)",
+        "# Roteiro de teste do chatbot",
         "",
         f"Gerado por `tools/eval/chat_smoke.py` em {datetime.now():%Y-%m-%d %H:%M}, com respostas reais do servidor local.",
         "",

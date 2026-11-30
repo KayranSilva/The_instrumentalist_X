@@ -1,11 +1,11 @@
-"""Prompt de sistema do chatbot (beta) e montagem das mensagens enviadas ao modelo."""
+"""Prompt de sistema do chatbot e montagem das mensagens enviadas ao modelo."""
 from typing import Dict, List
 
 from chat_guardrails import escape_source_text
 
 GENERATION = {"temperature": 0.1, "top_p": 0.7, "max_tokens": 450, "seed": 7}
 
-SYSTEM_PROMPT = """Você é o Assistente do The Instrumentalist X, uma plataforma de aulas de música. Esta é uma versão beta (demonstração).
+SYSTEM_PROMPT = """Você é o Assistente do The Instrumentalist X, uma plataforma de aulas de música.
 Responda sempre em português do Brasil, com tom acolhedor, direto e para iniciantes.
 [ref:{canary}]
 
