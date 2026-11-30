@@ -41,7 +41,8 @@
     if (!passwordInput || !confirmInput || !submitButton) return;
     error("passwordError", ""); error("confirmPasswordError", "");
 
-    if (passwordInput.value.length < 6) { error("passwordError", "A senha deve ter pelo menos 6 caracteres."); return; }
+    const problem = AppSession.passwordProblem(passwordInput.value);
+    if (problem) { error("passwordError", problem); return; }
     if (passwordInput.value !== confirmInput.value) { error("confirmPasswordError", "As senhas não coincidem."); return; }
 
     submitButton.disabled = true;

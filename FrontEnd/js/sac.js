@@ -19,7 +19,7 @@
             summary: "Cadastro, login, senha e saída da conta.",
             items: [
                 { q: "Como crio minha conta?", a: [
-                        "Na tela de cadastro, informe nome, e-mail, uma senha com pelo menos 6 caracteres e o instrumento que você quer estudar.",
+                        "Na tela de cadastro, informe nome, e-mail, uma senha com pelo menos 8 caracteres (com letras e números) e o instrumento que você quer estudar.",
                         "Dependendo da configuração, pode ser preciso confirmar o e-mail: a plataforma envia um link de confirmação e você só precisa clicar nele antes de entrar.",
                     ] },
                 { q: "Não recebi o e-mail de confirmação. O que faço?", a: [
@@ -31,10 +31,11 @@
                     ] },
                 { q: "Esqueci minha senha. Como recupero?", a: [
                         "Na tela de login, clique em **Esqueci minha senha** e informe o seu e-mail.",
-                        "Você vai receber um link de redefinição. Ele abre a tela de nova senha, onde você escolhe a senha nova (com pelo menos 6 caracteres).",
+                        "Você vai receber um link de redefinição. Ele abre a tela de nova senha, onde você escolhe a senha nova (com pelo menos 8 caracteres, com letras e números).",
                     ] },
-                { q: "Como troco minha senha?", a: [
-                        "Não existe uma tela de troca de senha dentro da conta. A troca é feita pelo mesmo caminho do “Esqueci minha senha”: peça o link de redefinição na tela de login e escolha a senha nova.",
+                { q: "Como altero meu nome, foto, e-mail ou senha?", a: [
+                        "No site, abra **Meu perfil** e use **Editar informações**. No app de celular, vá na aba **Conta** e toque em **Editar minhas informações**.",
+                        "Para trocar o e-mail ou a senha é preciso informar a senha atual. O novo e-mail só passa a valer depois que você confirmar o link enviado para ele.",
                     ] },
                 { q: "Como saio da minha conta?", a: [
                         "No site, clique no seu nome no topo da página e escolha **Sair da conta**. Nas páginas da Comunidade, use o botão **Sair** no topo.",
@@ -120,10 +121,10 @@
             summary: "Exercícios, níveis, requisitos e privacidade.",
             items: [
                 { q: "Onde encontro a prática com microfone?", a: [
-                        "A prática existe só no site, e só nas aulas que têm exercício.",
+                        "No site e no app, só nas aulas que têm exercício. No app, o botão **Praticar com microfone** fica logo abaixo do player da aula.",
                     ] },
                 { q: "O que preciso para praticar?", a: [
-                        "Use o Chrome ou o Firefox no computador e permita o acesso ao microfone.",
+                        "No computador, use o Chrome ou o Firefox. No app, é preciso estar conectado à internet. Em ambos, permita o acesso ao microfone.",
                         "Recomenda-se usar fone de ouvido, para o metrônomo não se misturar com o som do instrumento.",
                         "Antes de começar há um teste de microfone que mostra a nota ou o acorde que está sendo ouvido.",
                     ] },
@@ -145,7 +146,7 @@
                         "O “dia” desse limite vira às 21h no horário de Brasília. Depois do limite, a prática continua registrada, mas sem XP.",
                     ] },
                 { q: "Meu áudio é gravado ou enviado?", a: [
-                        "Não. A análise acontece no próprio navegador: o áudio não é enviado nem guardado.",
+                        "Não. A análise acontece no próprio aparelho: o áudio não é enviado nem guardado.",
                     ] },
                 { q: "O que aparece ao final da prática?", a: [
                         "Um relatório com acertos, tempo, avisos e uma dica para a próxima tentativa.",
@@ -215,16 +216,38 @@
             id: "app",
             title: "App de celular",
             icon: "📱",
-            summary: "O que existe no app e o que é só do site.",
+            summary: "O que existe no app de celular.",
             items: [
                 { q: "Existe um app de celular?", a: [
-                        "Sim. Ele tem quatro abas: **Início** (sequência, XP do mês, nível, conteúdos do instrumento principal, conquistas e ranking), **Aulas**, **Comunidade** e **Conta**.",
+                        "Sim. Ele tem quatro abas: **Início** (sequência, XP do mês, nível, conteúdos do instrumento principal, conquistas e ranking), **Aulas**, **Comunidade** e **Conta** (dados da conta, planos, SAC e assistente).",
                     ] },
-                { q: "O que funciona só no site?", a: [
-                        "A prática com microfone e os planos existem só no site.",
+                { q: "O app tem tudo o que o site tem?", a: [
+                        "Sim: aulas, prática com microfone, comunidade, planos e pagamentos, edição dos seus dados, SAC com assistente e o painel para professores e administradores.",
+                        "A análise automática das notas de um áudio, usada pelo professor ao montar um exercício, fica só no painel do site.",
                     ] },
                 { q: "Posso recuperar a senha pelo app?", a: [
                         "Sim. O “Esqueci minha senha” também existe no app, e o link do e-mail abre a tela de nova senha do site.",
+                    ] },
+            ],
+        },
+        {
+            id: "privacidade",
+            title: "Privacidade e dados",
+            icon: "🔒",
+            summary: "LGPD, cookies, baixar e excluir seus dados.",
+            items: [
+                { q: "Quais dados a plataforma guarda?", a: [
+                        "Dados de cadastro, progresso, publicações na comunidade, assinaturas e o registro de aceite dos termos. Tudo está descrito na **Política de Privacidade**, no rodapé.",
+                        "O áudio da prática com microfone não é gravado nem enviado, e as conversas com o assistente não são salvas.",
+                    ] },
+                { q: "Como baixo uma cópia dos meus dados?", a: [
+                        "No site, em **Meu perfil → Privacidade e dados → Baixar meus dados**. No app, em **Conta → Privacidade e dados**. O arquivo vem em JSON.",
+                    ] },
+                { q: "Como excluo minha conta?", a: [
+                        "No mesmo lugar, em **Excluir minha conta**. É preciso informar a senha atual e digitar EXCLUIR. A exclusão é definitiva e apaga perfil, progresso, publicações e histórico.",
+                    ] },
+                { q: "A plataforma usa cookies?", a: [
+                        "Só o armazenamento essencial para manter você conectado e lembrar suas escolhas. Fontes do Google e vídeos do YouTube/Vimeo só carregam se você permitir, em **Preferências de cookies** no rodapé.",
                     ] },
             ],
         },

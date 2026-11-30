@@ -225,6 +225,16 @@ const AppSession = (() => {
     function escapeHtml(value) {
         return String(value !== null && value !== void 0 ? value : "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] || char));
     }
+    /** Mesma política de senha do servidor (BackEnd/security.py). */
+    function passwordProblem(password) {
+        if (password.length < 8)
+            return "A senha deve ter pelo menos 8 caracteres.";
+        if (password.length > 72)
+            return "A senha pode ter no máximo 72 caracteres.";
+        if (!/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password))
+            return "A senha precisa ter letras e números.";
+        return "";
+    }
     function initial(name) {
         return (name || "").trim().charAt(0).toUpperCase() || "•";
     }
@@ -265,6 +275,6 @@ const AppSession = (() => {
     }
     return {
         API_URL, getUser, saveUser, clear, isStaff, goToLogin, requireUser,
-        api, upload, logout, escapeHtml, initial, instrumentIcon, loadInstruments,
+        api, upload, logout, escapeHtml, initial, instrumentIcon, loadInstruments, passwordProblem,
     };
 })();

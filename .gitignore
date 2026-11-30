@@ -2,6 +2,13 @@
 .env
 .env.local
 .env.*.local
+.env.payments
+# Certificados e chaves (ex.: certificado do Banco do Brasil)
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
 
 # Python
 __pycache__/
@@ -29,3 +36,7 @@ Thumbs.db
 # Versionados: fontes.json, o guia da plataforma e texto/_relatorio.json.
 docs/chatbot-fontes/*.pdf
 docs/chatbot-fontes/texto/*.txt
+
+# Builds e exportações locais
+dist/
+.expo/

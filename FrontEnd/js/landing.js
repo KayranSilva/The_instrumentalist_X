@@ -33,29 +33,6 @@ const art = document.querySelector('.hero-art');
 const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target) } }), { threshold: .15 });
 document.querySelectorAll('.card,.who article,.step,.panel,.head,.final h2').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 3) * 80 + 'ms'; rio.observe(el) });
 
-// Demo: transcrição
-const wave = document.getElementById('wave'); for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.style.animationDelay = (i * 70 % 900) + 'ms'; wave.appendChild(b) }
-const result = document.getElementById('result'); let tab = 'score', ready = false;
-const ys = [60, 50, 40, 45, 55, 35, 45, 60];
-function render() {
-  if (!ready) return;
-  if (tab === 'score') {
-    let g = '<svg viewBox="0 0 320 110">'; for (let l = 0; l < 5; l++)g += `<line x1="6" x2="314" y1="${30 + l * 10}" y2="${30 + l * 10}" stroke="currentColor" opacity=".4"/>`;
-    ys.forEach((y, i) => { const x = 30 + i * 35; g += `<g class="n" style="animation-delay:${i * 120}ms"><ellipse cx="${x}" cy="${y + 10}" rx="6" ry="4.5" fill="currentColor" transform="rotate(-18 ${x} ${y + 10})"/><line x1="${x + 5.500}" x2="${x + 5.500}" y1="${y + 10}" y2="${y - 14}" stroke="currentColor" stroke-width="1.5"/></g>` });
-    result.innerHTML = g + '</svg>';
-  } else if (tab === 'tab') {
-    result.innerHTML = '<pre style="margin:0;line-height:1.7">e|--0---3---5---3---0--|\nB|----1---------1------|\nG|--------0---------0--|\nD|----------------------|\nA|----------------------|\nE|----------------------|</pre>';
-  } else {
-    result.innerHTML = ['C', 'G', 'Am', 'F'].map((c, i) => `<span class="chord" style="animation-delay:${i * 150}ms">${c}</span>`).join('') + '<p style="font-family:Poppins,sans-serif;margin-top:10px;color:#5E5878;font-size:.9rem">Progressão detectada: I – V – vi – IV</p>';
-  }
-}
-document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); render() });
-const tr = document.getElementById('transcribe');
-tr.addEventListener('click', () => {
-  tr.disabled = true; tr.textContent = 'Ouvindo…'; wave.classList.add('on'); result.innerHTML = '<span class="empty">Analisando o áudio…</span>';
-  setTimeout(() => { wave.classList.remove('on'); ready = true; tr.disabled = false; tr.textContent = 'Transcrever de novo'; render() }, 1800)
-});
-
 // Demo: XP e sequência
 let xp = 40, lvl = 1, st = 0; const $ = id => document.getElementById(id);
 $('done').addEventListener('click', () => {
