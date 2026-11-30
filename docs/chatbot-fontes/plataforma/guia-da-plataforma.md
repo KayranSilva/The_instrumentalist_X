@@ -4,11 +4,13 @@ Este guia explica, do ponto de vista do aluno, como a plataforma funciona. Ele �
 
 ## Criar conta e entrar
 
-Para criar a conta, o aluno informa nome, e-mail, uma senha com pelo menos 6 caracteres e o instrumento que quer estudar. Dependendo da configuração, pode ser preciso confirmar o e-mail: nesse caso a plataforma envia um link de confirmação, e é só clicar nele antes de entrar. Para entrar, basta informar o e-mail e a senha na tela de login.
+Para criar a conta, o aluno informa nome, e-mail, uma senha com pelo menos 8 caracteres (com letras e números) e o instrumento que quer estudar. Dependendo da configuração, pode ser preciso confirmar o e-mail: nesse caso a plataforma envia um link de confirmação, e é só clicar nele antes de entrar. Para entrar, basta informar o e-mail e a senha na tela de login.
 
 ## Esqueci minha senha e trocar a senha
 
-Na tela de login há o botão "Esqueci minha senha". O aluno informa o e-mail e recebe um link de redefinição; o link abre a tela de nova senha, onde ele escolhe a senha nova (também com pelo menos 6 caracteres). Esse mesmo caminho serve para quem quer trocar a senha: não existe uma tela de troca de senha dentro da conta, então a troca é feita pelo link de redefinição enviado ao e-mail. No app de celular, o "Esqueci minha senha" também existe, e o link do e-mail abre a tela de nova senha do site.
+Na tela de login há o botão "Esqueci minha senha". O aluno informa o e-mail e recebe um link de redefinição; o link abre a tela de nova senha, onde ele escolhe a senha nova (com pelo menos 8 caracteres, com letras e números). No app de celular, o "Esqueci minha senha" também existe, e o link do e-mail abre a tela de nova senha do site.
+
+O aluno pode alterar as próprias informações. No site, na página "Meu perfil", use "Editar informações"; no app, na aba Conta, toque em "Editar minhas informações". Ali dá para mudar o nome de exibição, o link da foto de perfil, o instrumento principal, o e-mail e a senha. Para trocar o e-mail ou a senha é preciso informar a senha atual. O novo e-mail só passa a valer depois que o aluno clicar no link de confirmação enviado para ele. Papel (aluno, professor ou administrador) e XP não podem ser alterados pelo aluno.
 
 ## Instrumentos e instrumento principal
 
@@ -32,7 +34,7 @@ A página inicial mostra a sequência de dias seguidos de estudo: contam os dias
 
 ## Prática com microfone: onde e como usar
 
-A prática com microfone existe só no site, e só nas aulas que têm exercício. Use o Chrome ou o Firefox no computador; recomenda-se usar fone de ouvido, para o metrônomo não se misturar com o som do instrumento. Antes de praticar, há um teste de microfone que mostra a nota ou o acorde que está sendo ouvido. Ao final, aparece um relatório com acertos, tempo, avisos e uma dica. O áudio não é enviado nem guardado: a análise acontece no próprio navegador.
+A prática com microfone existe no site e no app, só nas aulas que têm exercício. No site, use o Chrome ou o Firefox no computador; no app, toque em "Praticar com microfone" na tela da aula e permita o acesso ao microfone. Recomenda-se usar fone de ouvido, para o metrônomo não se misturar com o som do instrumento. Antes de praticar, há um teste de microfone que mostra a nota ou o acorde que está sendo ouvido. Ao final, aparece um relatório com acertos, tempo, avisos e uma dica. O áudio não é enviado nem guardado: a análise acontece no próprio aparelho.
 
 ## Tipos de exercício e níveis
 
@@ -44,7 +46,7 @@ Na Comunidade, o aluno pode fazer publicações com texto e links de música ou 
 
 ## Planos e pagamentos
 
-A página Planos mostra os planos disponíveis, com nome, preço e duração definidos pela equipe da plataforma; os valores atuais devem ser consultados nessa página. As aulas continuam liberadas com ou sem assinatura. Os planos são contratados só no site.
+A página Planos mostra os planos disponíveis, com nome, preço e duração definidos pela equipe da plataforma; os valores atuais devem ser consultados nessa página. As aulas continuam liberadas com ou sem assinatura. No app, os planos ficam na aba Conta, em "Planos e pagamentos", com as mesmas opções do site.
 
 O pagamento é real e pode ser feito por Pix, cartão de crédito ou cartão de débito. Para contratar, o aluno escolhe o plano na página Planos, clica para contratar e escolhe a forma de pagamento. Planos gratuitos não pedem forma de pagamento: basta confirmar a ativação.
 
@@ -64,7 +66,11 @@ Uma assinatura ativa ou pendente pode ser cancelada na página Planos, em "Cance
 
 ## App de celular
 
-Existe um app de celular com quatro abas: Início (sequência, XP do mês, nível, conteúdos do instrumento principal, conquistas e ranking), Aulas (conteúdos por instrumento, player de vídeo e áudio, leitor de PDF e "Marcar como concluída"), Comunidade (feed, grupos, pessoas e informes) e Conta (perfil, trocar instrumento principal e sair). A prática com microfone e os planos existem só no site.
+Existe um app de celular com quatro abas: Início (sequência, XP do mês, nível, conteúdos do instrumento principal, conquistas e ranking), Aulas (conteúdos por instrumento, player de vídeo e áudio, leitor de PDF, "Marcar como concluída" e prática com microfone nas aulas com exercício), Comunidade (feed, grupos, pessoas e informes) e Conta (editar minhas informações, planos e pagamentos, meu perfil, trocar instrumento principal, SAC e assistente, painel administrativo para professores e administradores, e sair). O app tem as mesmas funções do site.
+
+## Privacidade e dados (LGPD)
+
+A plataforma segue a LGPD. A Política de Privacidade e os Termos de Uso ficam no rodapé do site e em Conta → Privacidade e dados no app. No cadastro, o aluno aceita os Termos e a Política e confirma ter 18 anos ou mais (ou autorização do responsável); quando os documentos mudam, a plataforma pede um novo aceite. O aluno pode baixar uma cópia de todos os seus dados em JSON e excluir a conta de vez (com a senha atual e digitando EXCLUIR) em Meu perfil → Privacidade e dados, no site, ou em Conta → Privacidade e dados, no app. A plataforma usa só armazenamento essencial para manter o login; fontes do Google e vídeos do YouTube e do Vimeo só carregam com permissão, que pode ser mudada em "Preferências de cookies", no rodapé. O áudio da prática não é gravado nem enviado, e as conversas com o assistente não são salvas. Para outros pedidos sobre dados pessoais, o contato é o encarregado indicado na Política de Privacidade.
 
 ## Atendimento (SAC)
 
