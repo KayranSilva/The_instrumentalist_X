@@ -18,6 +18,7 @@ export default function AppLayout() {
       <Stack.Screen name="pdf/[id]" options={{ title: "Partitura" }} />
       <Stack.Screen name="profile/[id]" options={{ title: "Perfil" }} />
       <Stack.Screen name="group/[id]" options={{ title: "Grupo" }} />
+      <Stack.Screen name="payments" options={{ title: "Planos e pagamentos" }} />
       <Stack.Screen name="instrument" options={{ title: "Instrumento principal", presentation: "modal" }} />
       <Stack.Screen name="admin/index" options={{ title: "Painel administrativo" }} />
       <Stack.Screen name="admin/form" options={{ title: "Conteúdo" }} />

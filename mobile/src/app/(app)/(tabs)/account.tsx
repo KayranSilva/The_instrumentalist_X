@@ -52,6 +52,7 @@ export default function Account() {
       </View>
 
       <View style={styles.group}>
+        <Item icon="card-outline" label="Planos e pagamentos" detail="Plano Individual e histórico de cobranças" onPress={() => go("/payments")} />
         <Item icon="person-circle-outline" label="Meu perfil" detail="Suas publicações e seguidores"
           onPress={() => go({ pathname: "/profile/[id]", params: { id: me.id } })} />
         <Item icon="musical-notes-outline" label="Trocar instrumento principal"

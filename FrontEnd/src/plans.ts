@@ -32,17 +32,18 @@
     created_at: string;
   };
   type PurchaseResult = {
-    plan_name: string;
-    amount: number;
-    payment_status: string;
-    subscription_status: string;
-    start_date: string | null;
-    end_date: string | null;
+    payment_id: string; plan_id?: string; subscription_id?: string; plan_name: string;
+    amount: number; payment_status: string; subscription_status: string;
+    start_date: string | null; end_date: string | null; payment_method?: string;
   };
-  type Method = "pix" | "credit_card";
-  type Outcome = "approved" | "rejected" | "pending" | "canceled";
+  type CreatedPayment = {
+    payment_id: string; status: string; method: string; pix_copia_e_cola?: string;
+    qr_code_base64?: string; checkout_url?: string; expires_at?: string | null;
+  };
+  type PurchaseResponse = { purchase: PurchaseResult; payment: CreatedPayment };
+  type StatusResponse = { purchase: PurchaseResult; payment: CreatedPayment };
+  type Method = "pix" | "credit_card" | "debit_card" | "free";
   type Step = "method" | "free" | "card" | "pix" | "processing" | "result";
-  type TestCard = { number: string; result: Outcome; reason: string };
 
   const stored = AppSession.requireUser();
   if (!stored) return;
@@ -54,38 +55,27 @@
   const PERIOD_UNIT: Record<string, string> = { monthly: "mês", quarterly: "trimestre", semiannual: "semestre", annual: "ano" };
   const PERIOD_LABEL: Record<string, string> = { monthly: "Mensal", quarterly: "Trimestral", semiannual: "Semestral", annual: "Anual" };
   const SUBSCRIPTION_STATUS: Record<string, string> = { active: "Ativa", pending: "Pendente", failed: "Recusada", canceled: "Cancelada", expired: "Expirada" };
-  const PAYMENT_STATUS: Record<string, string> = { approved: "Aprovado", rejected: "Recusado", pending: "Pendente", canceled: "Cancelado" };
-  const METHOD_LABEL: Record<string, string> = { pix: "Pix", credit_card: "Cartão de crédito" };
-  const RESULT_TITLE: Record<string, string> = {
-    approved: "Pagamento aprovado",
-    rejected: "Pagamento recusado",
-    pending: "Pagamento em análise",
-    canceled: "Pagamento cancelado",
-  };
+  const PAYMENT_STATUS: Record<string, string> = { approved: "Aprovado", rejected: "Recusado", pending: "Pendente", canceled: "Cancelado", expired: "Expirado", refunded: "Estornado", charged_back: "Contestado" };
+  const METHOD_LABEL: Record<string, string> = { pix: "Pix", credit_card: "Cartão de crédito", debit_card: "Cartão de débito", account_money: "Saldo Mercado Pago", free: "Gratuito" };
+  const RESULT_TITLE: Record<string, string> = { approved: "Pagamento aprovado", rejected: "Pagamento recusado", pending: "Pagamento pendente", canceled: "Pagamento cancelado", expired: "Pagamento expirado", refunded: "Pagamento estornado", charged_back: "Pagamento contestado" };
   const RESULT_NOTE: Record<string, string> = {
-    approved: "Sua assinatura está ativa. Lembrete: suas aulas continuam liberadas com ou sem assinatura.",
-    rejected: "Nenhuma assinatura foi ativada. Você pode tentar de novo quando quiser.",
-    pending: "A assinatura será ativada assim que o pagamento for confirmado.",
-    canceled: "Nenhuma assinatura foi ativada.",
+    approved: "Sua assinatura está ativa. A renovação é manual; não haverá cobrança automática.",
+    rejected: "Nenhuma assinatura foi ativada. Você pode tentar novamente.",
+    pending: "A assinatura será ativada somente após confirmação do provedor.",
+    canceled: "Nenhuma assinatura foi ativada.", expired: "A cobrança expirou. Gere uma nova cobrança para tentar novamente.",
+    refunded: "O provedor informou estorno do pagamento.", charged_back: "O provedor informou contestação do pagamento.",
   };
-
-  // Números especiais que produzem resultados diferentes de "aprovado" (útil para demonstrar
-  // recusa e análise). O resultado é decidido aqui, no navegador: os dados do cartão nunca saem da página.
-  const TEST_CARDS: TestCard[] = [
-    { number: "4242424242424242", result: "approved", reason: "" },
-    { number: "4000000000000002", result: "rejected", reason: "O emissor do cartão recusou a transação." },
-    { number: "4000000000009995", result: "rejected", reason: "Saldo insuficiente no cartão." },
-    { number: "4000000000000259", result: "pending", reason: "O pagamento ficou em análise antifraude." },
-  ];
-  const PIX_MINUTES = 10;
 
   const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   let plans: Plan[] = [];
   let subscriptions: Subscription[] = [];
   let payments: Payment[] = [];
   let selectedPlan: Plan | null = null;
+  let currentPayment: CreatedPayment | null = null;
+  let currentMethod: Method = "pix";
   let step: Step = "method";
   let processing = false;
+  let pollTimer = 0;
   let pixTimer = 0;
   let pixDeadline = 0;
   let lastFocused: Element | null = null;
@@ -240,180 +230,6 @@
     if (plans.length) renderPlans();
   }
 
-  // ---------- Cartão: validação (tudo local) ----------
-  const cardNumber = $<HTMLInputElement>("cardNumber");
-  const cardName = $<HTMLInputElement>("cardName");
-  const cardExpiry = $<HTMLInputElement>("cardExpiry");
-  const cardCvv = $<HTMLInputElement>("cardCvv");
-  const cardFields = [cardNumber, cardName, cardExpiry, cardCvv];
-
-  function luhn(digits: string): boolean {
-    let sum = 0;
-    let double = false;
-    for (let i = digits.length - 1; i >= 0; i--) {
-      let value = digits.charCodeAt(i) - 48;
-      if (double) { value *= 2; if (value > 9) value -= 9; }
-      sum += value;
-      double = !double;
-    }
-    return sum % 10 === 0;
-  }
-
-  function cardBrand(digits: string): string {
-    if (/^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(digits)) return "Elo";
-    if (/^4/.test(digits)) return "Visa";
-    if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(digits)) return "Mastercard";
-    if (/^3[47]/.test(digits)) return "Amex";
-    return "Cartão";
-  }
-
-  function digitsOf(input: HTMLInputElement): string {
-    return input.value.replace(/\D/g, "");
-  }
-
-  function setFieldError(input: HTMLInputElement, message: string): void {
-    $(`${input.id}Error`).textContent = message;
-    input.setAttribute("aria-invalid", message ? "true" : "false");
-  }
-
-  function validateCard(): boolean {
-    let firstInvalid: HTMLInputElement | null = null;
-    const fail = (input: HTMLInputElement, message: string): void => {
-      setFieldError(input, message);
-      if (!firstInvalid) firstInvalid = input;
-    };
-    cardFields.forEach((input) => setFieldError(input, ""));
-
-    const number = digitsOf(cardNumber);
-    if (number.length < 13 || number.length > 19 || !luhn(number)) fail(cardNumber, "Número de cartão inválido.");
-
-    if (cardName.value.trim().length < 3 || !/[A-Za-zÀ-ÿ]/.test(cardName.value)) fail(cardName, "Informe o nome como está no cartão.");
-
-    const expiry = /^(\d{2})\/(\d{2})$/.exec(cardExpiry.value.trim());
-    if (!expiry) {
-      fail(cardExpiry, "Use o formato MM/AA.");
-    } else {
-      const month = Number(expiry[1]);
-      const year = 2000 + Number(expiry[2]);
-      const now = new Date();
-      if (month < 1 || month > 12) fail(cardExpiry, "Mês inválido.");
-      else if (new Date(year, month, 1) <= now) fail(cardExpiry, "Cartão vencido.");
-      else if (year > now.getFullYear() + 20) fail(cardExpiry, "Validade inválida.");
-    }
-
-    const cvv = digitsOf(cardCvv);
-    if (cvv.length < 3 || cvv.length > 4) fail(cardCvv, "Informe o código de 3 ou 4 dígitos.");
-
-    (firstInvalid as HTMLInputElement | null)?.focus();
-    return !firstInvalid;
-  }
-
-  cardNumber.addEventListener("input", () => {
-    const digits = digitsOf(cardNumber).slice(0, 19);
-    cardNumber.value = digits.replace(/(.{4})/g, "$1 ").trim();
-    $("cardBrand").textContent = digits ? cardBrand(digits) : "";
-  });
-  cardExpiry.addEventListener("input", () => {
-    const digits = digitsOf(cardExpiry).slice(0, 4);
-    cardExpiry.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-  });
-  cardCvv.addEventListener("input", () => { cardCvv.value = digitsOf(cardCvv).slice(0, 4); });
-  cardFields.forEach((input) => input.addEventListener("input", () => setFieldError(input, "")));
-
-  function clearCardFields(): void {
-    cardFields.forEach((input) => { input.value = ""; setFieldError(input, ""); });
-    $("cardBrand").textContent = "";
-  }
-
-  // ---------- Pix (tudo ilustrativo) ----------
-  function randomCode(length: number): string {
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const bytes = new Uint8Array(length);
-    window.crypto.getRandomValues(bytes);
-    return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
-  }
-
-  /** QR Code ilustrativo: três marcadores nos cantos e o resto aleatório. Não lê em app nenhum. */
-  function fakeQr(seed: string): string {
-    const size = 29;
-    let state = 1779033703 ^ seed.length;
-    for (let i = 0; i < seed.length; i++) {
-      state = Math.imul(state ^ seed.charCodeAt(i), 3432918353);
-      state = (state << 13) | (state >>> 19);
-    }
-    const next = (): number => {
-      state = Math.imul(state ^ (state >>> 16), 2246822507);
-      state = Math.imul(state ^ (state >>> 13), 3266489909);
-      state ^= state >>> 16;
-      return (state >>> 0) / 4294967296;
-    };
-    const finders: [number, number][] = [[0, 0], [size - 7, 0], [0, size - 7]];
-    const dark = (x: number, y: number): boolean => {
-      for (const [ox, oy] of finders) {
-        const dx = x - ox;
-        const dy = y - oy;
-        if (dx >= -1 && dx <= 7 && dy >= -1 && dy <= 7) {
-          if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return false;
-          return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
-        }
-      }
-      return next() < 0.5;
-    };
-    let path = "";
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) if (dark(x, y)) path += `M${x} ${y}h1v1h-1z`;
-    }
-    return `<svg viewBox="-2 -2 ${size + 4} ${size + 4}" role="img" aria-label="QR Code do Pix">`
-      + `<rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#fff"/><path d="${path}" fill="#1c1530"/></svg>`;
-  }
-
-  function stopPixTimer(): void {
-    window.clearInterval(pixTimer);
-    pixTimer = 0;
-  }
-
-  function tickPix(): void {
-    const left = Math.max(0, pixDeadline - Date.now());
-    const minutes = String(Math.floor(left / 60000)).padStart(2, "0");
-    const seconds = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
-    $("pixTimer").textContent = left > 0 ? `Expira em ${minutes}:${seconds}` : "Código expirado";
-    if (left > 0) return;
-    stopPixTimer();
-    $("pixExpired").hidden = false;
-    $<HTMLButtonElement>("pixPay").hidden = true;
-    $("pixCancel").hidden = true;
-    $("pixRenew").hidden = false;
-  }
-
-  function startPix(): void {
-    if (!selectedPlan) return;
-    const code = `INSTRUMENTALIST-${randomCode(32)}`;
-    $<HTMLInputElement>("pixCode").value = code;
-    $("pixQr").innerHTML = fakeQr(code);
-    $("pixAmount").textContent = money.format(selectedPlan.price);
-    $("pixExpired").hidden = true;
-    $("pixError").textContent = "";
-    $<HTMLButtonElement>("pixPay").hidden = false;
-    $("pixCancel").hidden = false;
-    $("pixRenew").hidden = true;
-    $("pixCopy").textContent = "Copiar";
-    pixDeadline = Date.now() + PIX_MINUTES * 60 * 1000;
-    stopPixTimer();
-    tickPix();
-    pixTimer = window.setInterval(tickPix, 1000);
-  }
-
-  $("pixCopy").addEventListener("click", async () => {
-    const input = $<HTMLInputElement>("pixCode");
-    try {
-      await navigator.clipboard.writeText(input.value);
-      $("pixCopy").textContent = "Copiado!";
-    } catch {
-      input.select();
-      toast("Não consegui copiar sozinho. Selecionei o código para você copiar.", "info");
-    }
-  });
-
   // ---------- Etapas do pagamento ----------
   function showStep(next: Step): void {
     step = next;
@@ -432,6 +248,8 @@
   }
 
   function openCheckout(plan: Plan): void {
+    stopPaymentTimers();
+    currentPayment = null;
     selectedPlan = plan;
     processing = false;
     lastFocused = lastFocused || document.activeElement;
@@ -439,11 +257,10 @@
     $("checkoutSummary").textContent = plan.price === 0
       ? `Plano gratuito · vigência de ${plan.duration_days} dias`
       : `${money.format(plan.price)} / ${PERIOD_UNIT[plan.billing_period] || "período"} · vigência de ${plan.duration_days} dias`;
-    clearCardFields();
     ["cardError", "pixError", "freeError"].forEach((id) => { $(id).textContent = ""; });
     const pix = document.querySelector<HTMLInputElement>('input[name="method"][value="pix"]');
     if (pix) pix.checked = true;
-    $("cardSubmit").textContent = `Pagar ${money.format(plan.price)}`;
+    $("cardSubmit").textContent = "Continuar para o pagamento seguro";
     $("checkoutOverlay").hidden = false;
     document.body.classList.add("no-scroll");
     if (plan.price === 0) {
@@ -459,8 +276,7 @@
     const overlay = $("checkoutOverlay");
     if (overlay.hidden || processing) return;
     overlay.hidden = true;
-    stopPixTimer();
-    clearCardFields();
+    stopPaymentTimers();
     selectedPlan = null;
     document.body.classList.remove("no-scroll");
     if (lastFocused instanceof HTMLElement) lastFocused.focus();
@@ -474,113 +290,155 @@
     }).join("");
   }
 
-  function showResult(purchase: PurchaseResult, reason: string, method: Method, cardLabel: string): void {
+  function showResult(purchase: PurchaseResult): void {
     const status = purchase.payment_status;
-    $("resultTitle").textContent = RESULT_TITLE[status] || "Pagamento concluído";
+    $("resultTitle").textContent = RESULT_TITLE[status] || "Situação do pagamento";
     $("resultIcon").className = `result-icon result-icon--${status === "approved" ? "ok" : status === "pending" ? "warn" : "bad"}`;
     $("resultIcon").textContent = status === "approved" ? "✓" : status === "pending" ? "…" : "×";
+    const method = purchase.payment_method || currentMethod;
     const rows: [string, string][] = [
-      ["Plano", purchase.plan_name],
-      ["Valor", money.format(Number(purchase.amount))],
-      ["Forma de pagamento", method === "credit_card" && cardLabel ? cardLabel : METHOD_LABEL[method]],
+      ["Plano", purchase.plan_name], ["Valor", money.format(Number(purchase.amount))],
+      ["Forma de pagamento", METHOD_LABEL[method] || method],
       ["Situação da assinatura", SUBSCRIPTION_STATUS[purchase.subscription_status] || purchase.subscription_status],
     ];
     if (purchase.start_date && purchase.end_date) rows.push(["Vigência", `${formatDate(purchase.start_date)} até ${formatDate(purchase.end_date)}`]);
     $("resultList").innerHTML = rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
-    $("resultReason").textContent = reason;
-    $("resultReason").hidden = !reason;
+    $("resultReason").hidden = true;
     $("resultNote").textContent = RESULT_NOTE[status] || "";
     $("resultRetry").hidden = status === "approved";
-    showStep("result");
-    $("resultDone").focus();
+    showStep("result"); $("resultDone").focus();
   }
 
-  /** Mostra as etapas de processamento e só então registra o resultado.
-   *  Para a API seguem apenas plano, forma de pagamento e resultado. */
-  async function runPayment(method: Method, result: Outcome, reason: string, backTo: Step, cardLabel = ""): Promise<void> {
-    const plan = selectedPlan;
-    if (!plan || processing) return;
-    processing = true;
-    const labels = method === "pix"
-      ? ["Verificando o código Pix", "Aguardando confirmação do banco", "Registrando o pagamento"]
-      : ["Validando os dados do cartão", "Consultando o banco emissor", "Registrando o pagamento"];
+  function stopPixTimer(): void { window.clearInterval(pixTimer); pixTimer = 0; }
+
+  function setPixExpiry(value?: string | null): void {
+    pixDeadline = value ? new Date(value).getTime() : Date.now() + 30 * 60 * 1000;
+    const tick = (): void => {
+      const left = Math.max(0, pixDeadline - Date.now());
+      const minutes = String(Math.floor(left / 60000)).padStart(2, "0");
+      const seconds = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+      $("pixTimer").textContent = left ? `Expira em ${minutes}:${seconds}` : "Código expirado";
+      if (!left) { window.clearInterval(pixTimer); pixTimer = 0; $("pixExpired").hidden = false; $("pixPay").hidden = true; $("pixRenew").hidden = false; }
+    };
+    window.clearInterval(pixTimer); tick(); pixTimer = window.setInterval(tick, 1000);
+  }
+
+  function showPix(payment: CreatedPayment): void {
+    currentPayment = payment;
+    $<HTMLInputElement>("pixCode").value = payment.pix_copia_e_cola || "";
+    const holder = $("pixQr"); holder.replaceChildren();
+    if (payment.qr_code_base64 && /^[A-Za-z0-9+/=]+$/.test(payment.qr_code_base64)) {
+      const image = document.createElement("img");
+      image.alt = "QR Code Pix para pagar"; image.src = `data:image/png;base64,${payment.qr_code_base64}`;
+      image.style.width = "100%"; image.style.height = "100%"; image.style.objectFit = "contain"; holder.appendChild(image);
+    }
+    $("pixAmount").textContent = selectedPlan ? money.format(selectedPlan.price) : "";
+    $("pixExpired").hidden = !payment.pix_copia_e_cola;
+    $("pixExpired").textContent = payment.pix_copia_e_cola ? "Este código expirou. Gere um novo para continuar." : "Aguardando a resposta do Banco do Brasil…";
+    $("pixError").textContent = ""; $("pixPay").hidden = false; $("pixRenew").hidden = true;
+    if (payment.pix_copia_e_cola) setPixExpiry(payment.expires_at);
+    showStep("pix"); pollPayment(payment.payment_id);
+  }
+
+  function stopPaymentTimers(): void { window.clearInterval(pollTimer); window.clearInterval(pixTimer); pollTimer = 0; pixTimer = 0; }
+
+  async function checkPayment(paymentId: string, quiet = false): Promise<void> {
+    try {
+      const result = await AppSession.api<StatusResponse>(`/payments/${encodeURIComponent(paymentId)}`);
+      if (result.purchase.payment_status !== "pending") {
+        stopPaymentTimers(); processing = false; showResult(result.purchase); await loadAccount();
+      } else if (!quiet) {
+        $("pixError").textContent = "O provedor ainda não confirmou o pagamento. A tela continuará verificando.";
+      }
+    } catch (error) {
+      if (!quiet) $("pixError").textContent = errorMessage(error, "Não foi possível consultar o pagamento.");
+    }
+  }
+
+  function pollPayment(paymentId: string): void {
+    window.clearInterval(pollTimer);
+    pollTimer = window.setInterval(() => { void checkPayment(paymentId, true); }, 5000);
+  }
+
+  async function createPayment(method: Method): Promise<void> {
+    const plan = selectedPlan; if (!plan || processing) return;
+    currentMethod = method; processing = true;
     showStep("processing");
-    renderProcessing(labels, 0);
-
-    type Settled = { ok: true; purchase: PurchaseResult } | { ok: false; message: string };
-    const request: Promise<Settled> = AppSession.api<{ purchase: PurchaseResult }>("/plans/purchase", {
-      method: "POST",
-      json: { plan_id: plan.id, payment_method: method, result },
-    }).then(
-      (data): Settled => ({ ok: true, purchase: data.purchase }),
-      (error: unknown): Settled => ({ ok: false, message: errorMessage(error, "Não foi possível concluir o pagamento.") }),
-    );
-
-    for (let index = 0; index < labels.length; index++) {
-      renderProcessing(labels, index);
-      await sleep(750);
+    renderProcessing(method === "pix" ? ["Criando cobrança Pix", "Gerando o QR Code", "Aguardando pagamento"] : ["Preparando checkout seguro", "Abrindo o provedor", "Aguardando retorno"], 0);
+    try {
+      const response = await AppSession.api<PurchaseResponse>("/plans/purchase", { method: "POST", json: { plan_id: plan.id, payment_method: method } });
+      currentPayment = response.payment; processing = false;
+      if (method === "pix") { showPix(response.payment); return; }
+      if (!response.payment.checkout_url) throw new Error("O Mercado Pago não retornou o endereço do checkout.");
+      window.location.assign(response.payment.checkout_url);
+    } catch (error) {
+      processing = false; showStep(method === "pix" ? "pix" : "card");
+      $(method === "pix" ? "pixError" : "cardError").textContent = errorMessage(error, "Não foi possível iniciar o pagamento.");
     }
-    renderProcessing(labels, labels.length);
-    const settled = await request;
-    processing = false;
+  }
 
-    if (!settled.ok) {
-      showStep(backTo);
-      const target = backTo === "card" ? "cardError" : backTo === "pix" ? "pixError" : "freeError";
-      $(target).textContent = settled.message;
-      return;
-    }
-    clearCardFields();
-    showResult(settled.purchase, reason, method, cardLabel);
-    await loadAccount();
+  async function completeFreePlan(): Promise<void> {
+    const plan = selectedPlan; if (!plan || processing) return;
+    processing = true;
+    try {
+      const response = await AppSession.api<PurchaseResponse>("/plans/purchase", { method: "POST", json: { plan_id: plan.id, payment_method: "free" } });
+      processing = false; currentMethod = "free"; showResult(response.purchase); await loadAccount();
+    } catch (error) { processing = false; $("freeError").textContent = errorMessage(error, "Não foi possível ativar o plano."); }
   }
 
   // ---------- Ações do diálogo ----------
   $("methodContinue").addEventListener("click", () => {
-    const method = document.querySelector<HTMLInputElement>('input[name="method"]:checked')?.value;
-    if (method === "credit_card") {
-      showStep("card");
-      cardNumber.focus();
-    } else {
-      startPix();
-      showStep("pix");
-      $("pixPay").focus();
-    }
+    const selected = document.querySelector<HTMLInputElement>('input[name="method"]:checked')?.value as Method | undefined;
+    if (!selected) return;
+    if (selected === "pix") { void createPayment("pix"); return; }
+    currentMethod = selected; showStep("card");
+    $("cardDescription").textContent = selected === "credit_card"
+      ? "Você será levado ao checkout seguro do Mercado Pago, configurado para cartão de crédito. Algumas opções de saldo da carteira podem continuar disponíveis por regra do provedor."
+      : "Você será levado ao checkout seguro do Mercado Pago, configurado para cartão de débito. Algumas opções de saldo da carteira podem continuar disponíveis por regra do provedor.";
+    $("cardSubmit").textContent = selected === "credit_card" ? "Continuar para crédito" : "Continuar para débito";
+    $("cardSubmit").focus();
   });
-
   $("cardBack").addEventListener("click", () => showStep("method"));
   $("pixBack").addEventListener("click", () => showStep("method"));
-
-  $("cardForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    $("cardError").textContent = "";
-    if (processing || !validateCard()) return;
-    const digits = digitsOf(cardNumber);
-    const known = TEST_CARDS.find((card) => card.number === digits);
-    const label = `${cardBrand(digits)} •••• ${digits.slice(-4)}`;
-    runPayment("credit_card", known ? known.result : "approved", known ? known.reason : "", "card", label);
+  $("cardSubmit").addEventListener("click", () => { void createPayment(currentMethod); });
+  $("pixPay").addEventListener("click", () => { if (currentPayment) void checkPayment(currentPayment.payment_id); });
+  $("pixRenew").addEventListener("click", () => { void createPayment("pix"); });
+  $("freeConfirm").addEventListener("click", () => { void completeFreePlan(); });
+  $("pixCopy").addEventListener("click", async () => {
+    const input = $<HTMLInputElement>("pixCode");
+    try { await navigator.clipboard.writeText(input.value); $("pixCopy").textContent = "Copiado!"; }
+    catch { input.select(); toast("Selecionei o código para você copiar."); }
   });
-
-  $("pixPay").addEventListener("click", () => { runPayment("pix", "approved", "", "pix"); });
-  $("pixCancel").addEventListener("click", () => { runPayment("pix", "canceled", "Você cancelou o pagamento do Pix.", "pix"); });
-  $("pixRenew").addEventListener("click", () => { startPix(); $("pixPay").focus(); });
-  $("freeConfirm").addEventListener("click", () => { runPayment("pix", "approved", "", "free"); });
-
-  $("resultRetry").addEventListener("click", () => {
-    if (selectedPlan) openCheckout(selectedPlan);
-  });
-
+  $("resultRetry").addEventListener("click", () => { if (selectedPlan) openCheckout(selectedPlan); });
   $("planGrid").addEventListener("click", (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-plan]");
-    if (!button) return;
-    const plan = plans.find((item) => item.id === button.dataset.plan);
-    if (plan) openCheckout(plan);
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-plan]"); if (!button) return;
+    const plan = plans.find((item) => item.id === button.dataset.plan); if (plan) openCheckout(plan);
   });
-
   $("checkoutOverlay").addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
     if (target === $("checkoutOverlay") || target.closest("[data-close]")) closeCheckout();
   });
+
+  async function checkReturnedPayment(): Promise<void> {
+    const params = new URLSearchParams(window.location.search);
+    const paymentId = params.get("payment_id"); if (!paymentId) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    $("checkoutOverlay").hidden = false; document.body.classList.add("no-scroll"); showStep("processing");
+    try {
+      const result = await AppSession.api<StatusResponse>(`/payments/${encodeURIComponent(paymentId)}`);
+      selectedPlan = plans.find((plan) => plan.id === result.purchase.plan_id) || {
+        id: result.purchase.plan_id || "", name: result.purchase.plan_name, description: "", price: Number(result.purchase.amount),
+        billing_period: "monthly", duration_days: 30, features: [], is_featured: false,
+      };
+      currentPayment = result.payment; currentMethod = (result.purchase.payment_method || "credit_card") as Method;
+      $("checkoutTitle").textContent = result.purchase.plan_name; $("checkoutSummary").textContent = money.format(Number(result.purchase.amount));
+      showResult(result.purchase); await loadAccount();
+      if (result.purchase.payment_status === "pending") pollPayment(paymentId);
+    } catch (error) {
+      showStep("result"); $("resultTitle").textContent = "Pagamento ainda não confirmado";
+      $("resultNote").textContent = errorMessage(error, "Volte para Planos e confira o histórico de pagamentos.");
+    }
+  }
 
   // ---------- Cancelar assinatura ----------
   function openCancel(subscription: Subscription): void {
@@ -589,7 +447,7 @@
     const pending = subscription.status === "pending";
     $("cancelSummary").textContent = `${subscription.plan_name_snapshot} · ${money.format(Number(subscription.amount_snapshot))}`;
     $("cancelText").textContent = pending
-      ? "O pagamento pendente também será cancelado."
+      ? "A assinatura pendente será cancelada. Se o pagamento for feito depois, a confirmação do provedor ainda poderá ser recebida."
       : "A assinatura será encerrada agora e a vigência termina hoje. Não há reembolso do pagamento já feito. Suas aulas continuam liberadas.";
     $("cancelError").textContent = "";
     $("cancelOverlay").hidden = false;
@@ -681,6 +539,7 @@
       .catch(() => undefined);
     await loadPlans();
     await loadAccount();
+    await checkReturnedPayment();
   }
 
   init();
