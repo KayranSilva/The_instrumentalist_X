@@ -25,9 +25,15 @@
       "expo-router",
       "expo-status-bar",
       "expo-video",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O The Instrumentalist usa o microfone para reconhecer as notas e acordes que você toca na prática. O áudio não é gravado nem enviado."
+        }
+      ],
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "scheme": "theinstrumentalist"
   }

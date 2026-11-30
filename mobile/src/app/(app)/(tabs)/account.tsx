@@ -43,7 +43,7 @@ export default function Account() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.identity}>
-        <Avatar name={me.name} size={64} />
+        <Avatar name={me.name} url={me.avatarUrl} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.name}>{me.name}</Text>
           <Text style={styles.email}>{me.email}</Text>
@@ -52,16 +52,24 @@ export default function Account() {
       </View>
 
       <View style={styles.group}>
-        <Item icon="card-outline" label="Planos e pagamentos" detail="Plano Individual e histórico de cobranças" onPress={() => go("/payments")} />
+        <Item icon="create-outline" label="Editar minhas informações" detail="Nome, foto, e-mail e senha" onPress={() => go("/account-edit")} />
+        <Item icon="card-outline" label="Planos e pagamentos" detail="Contratar, assinaturas e histórico de cobranças" onPress={() => go("/payments")} />
         <Item icon="person-circle-outline" label="Meu perfil" detail="Suas publicações e seguidores"
           onPress={() => go({ pathname: "/profile/[id]", params: { id: me.id } })} />
         <Item icon="musical-notes-outline" label="Trocar instrumento principal"
           detail={me.primaryInstrument ? `Atual: ${me.primaryInstrument.name}` : "Nenhum escolhido"} onPress={() => go("/instrument")} />
+        <Item icon="shield-checkmark-outline" label="Privacidade e dados" detail="Baixar meus dados, excluir conta, termos"
+          onPress={() => go("/privacy")} />
+        <Item icon="help-buoy-outline" label="SAC e assistente" detail="Perguntas frequentes e ajuda" onPress={() => go("/sac")} />
         {isStaff(me.role) && (
           <Item icon="construct-outline" label="Painel administrativo" detail="Publicar e editar conteúdos" onPress={() => go("/admin")} />
         )}
         {me.role === "admin" && (
-          <Item icon="people-circle-outline" label="Gerenciar usuários" detail="Promover a professor ou admin" onPress={() => go("/admin/users")} />
+          <>
+            <Item icon="people-circle-outline" label="Gerenciar usuários" detail="Promover a professor ou admin" onPress={() => go("/admin/users")} />
+            <Item icon="pricetags-outline" label="Gerenciar planos" detail="Cadastrar, editar e desativar planos" onPress={() => go("/admin/plans")} />
+            <Item icon="receipt-outline" label="Assinaturas e pagamentos" detail="Situação de todos os alunos" onPress={() => go("/admin/billing")} />
+          </>
         )}
       </View>
 

@@ -329,6 +329,28 @@
             }
             case "youtube":
             case "vimeo":
+                // Player de terceiros (recebe o IP do visitante): só com consentimento.
+                if (!Consent.allowsExternal()) {
+                    wrap.className = "player-fallback";
+                    const text = document.createElement("p");
+                    text.textContent = `Este vídeo é exibido pelo ${lesson.media_kind === "youtube" ? "YouTube" : "Vimeo"}, que recebe seu endereço IP e pode usar cookies próprios.`;
+                    const allow = document.createElement("button");
+                    allow.type = "button";
+                    allow.className = "btn-primary";
+                    allow.textContent = "Permitir conteúdo de terceiros e carregar";
+                    allow.addEventListener("click", () => {
+                        Consent.allowExternal();
+                        wrap.replaceWith(buildMedia(lesson));
+                    });
+                    const prefs = document.createElement("button");
+                    prefs.type = "button";
+                    prefs.className = "link-btn player-prefs";
+                    prefs.textContent = "Ver preferências";
+                    prefs.addEventListener("click", () => Consent.openPreferences());
+                    wrap.append(text, allow, prefs);
+                    return wrap;
+                }
+            // falls through
             case "pdf": {
                 const frame = document.createElement("iframe");
                 frame.src = url;

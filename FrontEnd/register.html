@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Instrumentalist — Criar conta</title>
 <meta name="description" content="Crie sua conta gratuita e comece a aprender seu instrumento com aulas em vídeo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="external-fonts" content="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/legal.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -34,8 +33,8 @@
           <div class="field"><label for="name">Nome</label><div class="input-shell"><input type="text" id="name" name="name" placeholder="Como podemos chamar você?" autocomplete="name" required minlength="2" maxlength="80"></div><span class="field-error" id="nameError"></span></div>
           <div class="field"><label for="email">E-mail</label><div class="input-shell"><input type="email" id="email" name="email" placeholder="voce@exemplo.com" autocomplete="email" required></div><span class="field-error" id="emailError"></span></div>
           <div class="field-pair">
-            <div class="field"><label for="password">Senha</label><div class="input-shell"><input type="password" id="password" name="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6" maxlength="72"></div><span class="field-error" id="passwordError"></span></div>
-            <div class="field"><label for="confirmPassword">Confirmar senha</label><div class="input-shell"><input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repita a senha" autocomplete="new-password" required minlength="6" maxlength="72"></div><span class="field-error" id="confirmPasswordError"></span></div>
+            <div class="field"><label for="password">Senha</label><div class="input-shell"><input type="password" id="password" name="password" placeholder="8+ caracteres, letras e números" autocomplete="new-password" required minlength="8" maxlength="72"></div><span class="field-error" id="passwordError"></span></div>
+            <div class="field"><label for="confirmPassword">Confirmar senha</label><div class="input-shell"><input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repita a senha" autocomplete="new-password" required minlength="8" maxlength="72"></div><span class="field-error" id="confirmPasswordError"></span></div>
           </div>
           <fieldset class="field instrument-field">
             <legend>Qual instrumento você quer aprender primeiro?</legend>
@@ -45,6 +44,14 @@
             </div>
             <span class="field-error" id="instrumentError"></span>
           </fieldset>
+          <div class="field consent-field">
+            <label class="consent-check"><input type="checkbox" id="acceptTerms" required>
+              <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a
+              <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+            <label class="consent-check"><input type="checkbox" id="acceptAge" required>
+              <span>Tenho 18 anos ou mais, ou uso a plataforma com autorização do meu responsável legal.</span></label>
+            <span class="field-error" id="termsError"></span>
+          </div>
           <button type="submit" class="btn-primary" id="registerSubmit">Criar conta</button>
         </form>
         <p class="signup-hint">Já tem uma conta? <a class="link-btn" href="login.html">Entrar</a></p>
@@ -63,6 +70,7 @@
   </section>
 </div>
 <script src="js/session.js"></script>
+<script src="js/consent.js"></script>
 <script src="js/register.js"></script>
 </body>
 </html>

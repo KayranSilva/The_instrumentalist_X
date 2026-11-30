@@ -50,6 +50,7 @@ export type Journey = {
 export type Profile = {
   name: string;
   role: string;
+  avatarUrl: string | null;
   primaryInstrument: Instrument | null;
 };
 
@@ -113,7 +114,7 @@ export async function fetchInstruments(): Promise<Instrument[]> {
 
 export async function fetchProfile(userId: string, email: string): Promise<Profile & { xpTotal: number; level: number }> {
   const [profileResult, instrumentResult] = await Promise.all([
-    supabase.from("profiles").select("display_name,role,xp_total,level").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("display_name,role,avatar_url,xp_total,level").eq("id", userId).maybeSingle(),
     supabase.from("profile_instruments").select("instruments(slug,name)").eq("profile_id", userId).eq("is_primary", true).maybeSingle(),
   ]);
   fail(profileResult.error);
@@ -122,6 +123,7 @@ export async function fetchProfile(userId: string, email: string): Promise<Profi
   return {
     name: profile?.display_name || (email ? email.split("@")[0] : "Aluno"),
     role: profile?.role || "student",
+    avatarUrl: profile?.avatar_url || null,
     primaryInstrument: primary,
     xpTotal: Number(profile?.xp_total || 0),
     level: Number(profile?.level || 1),

@@ -205,6 +205,14 @@ const AppSession = (() => {
     ));
   }
 
+  /** Mesma política de senha do servidor (BackEnd/security.py). */
+  function passwordProblem(password: string): string {
+    if (password.length < 8) return "A senha deve ter pelo menos 8 caracteres.";
+    if (password.length > 72) return "A senha pode ter no máximo 72 caracteres.";
+    if (!/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) return "A senha precisa ter letras e números.";
+    return "";
+  }
+
   function initial(name: string | undefined): string {
     return (name || "").trim().charAt(0).toUpperCase() || "•";
   }
@@ -246,6 +254,6 @@ const AppSession = (() => {
 
   return {
     API_URL, getUser, saveUser, clear, isStaff, goToLogin, requireUser,
-    api, upload, logout, escapeHtml, initial, instrumentIcon, loadInstruments,
+    api, upload, logout, escapeHtml, initial, instrumentIcon, loadInstruments, passwordProblem,
   };
 })();

@@ -1,185 +1,432 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import * as Clipboard from "expo-clipboard";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator, Alert, AppState, Image, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { Button, Card, Notice, StatusPill } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
+import {
+  cancelSubscription, formatDay, formatMoment, listPlans, METHOD_LABEL, money, myPayments, mySubscriptions, PAYMENT_STATUS,
+  paymentStatus, PERIOD_LABEL, PERIOD_UNIT, purchase, RESULT_NOTE, RESULT_TITLE, statusTone, SUBSCRIPTION_STATUS,
+  type CreatedPayment, type Method, type PaymentRow, type Plan, type Purchase, type Subscription,
+} from "@/lib/plans";
 import { colors, radius } from "@/theme";
 
-type Plan = { id: string; name: string; description: string; price: number; billing_period: string; duration_days: number; features: string[] };
-type Method = "pix" | "credit_card" | "debit_card";
-type Payment = { payment_id: string; status: string; method: string; pix_copia_e_cola?: string; qr_code_base64?: string; checkout_url?: string; expires_at?: string | null };
-type Purchase = { payment_id: string; plan_name: string; amount: number; payment_status: string; subscription_status: string };
-type ApiReply = { success?: boolean; message?: string; plans?: Plan[]; payment?: Payment; purchase?: Purchase };
+type Step = "method" | "free" | "processing" | "pix" | "card" | "result";
+const CARD_TEXT: Record<"credit_card" | "debit_card", string> = {
+  credit_card: "Você será levado ao checkout seguro do Mercado Pago, configurado para cartão de crédito. Algumas opções de saldo da carteira podem continuar disponíveis por regra do provedor.",
+  debit_card: "Você será levado ao checkout seguro do Mercado Pago, configurado para cartão de débito. Algumas opções de saldo da carteira podem continuar disponíveis por regra do provedor.",
+};
 
-const API_URL = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
-const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+function priceLabel(plan: Plan): string {
+  return plan.price === 0 ? "Grátis" : `${money.format(plan.price)} / ${PERIOD_UNIT[plan.billing_period] || "período"}`;
+}
 
+function countdown(deadline: number, now: number): string {
+  const left = Math.max(0, deadline - now);
+  if (!left) return "Código expirado";
+  const minutes = String(Math.floor(left / 60000)).padStart(2, "0");
+  const seconds = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+  return `Expira em ${minutes}:${seconds}`;
+}
+
+/** Página Planos do site: contratar, acompanhar assinaturas e histórico. */
 export default function PaymentsScreen() {
-  const { session, loading: authLoading } = useAuth();
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [planId, setPlanId] = useState("");
+  const [plans, setPlans] = useState<Plan[] | null>(null);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [loadError, setLoadError] = useState("");
+  const [historyError, setHistoryError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Checkout
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [step, setStep] = useState<Step>("method");
   const [method, setMethod] = useState<Method>("pix");
-  const [payment, setPayment] = useState<Payment | null>(null);
-  const [purchase, setPurchase] = useState<Purchase | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [payment, setPayment] = useState<CreatedPayment | null>(null);
+  const [result, setResult] = useState<Purchase | null>(null);
+  const [stepError, setStepError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [checking, setChecking] = useState(false);
 
-  const selectedPlan = useMemo(() => plans.find((plan) => plan.id === planId) || plans[0], [plans, planId]);
+  const pendingId = useRef<string | null>(null);
 
-  const request = useCallback(async (path: string, options: RequestInit = {}): Promise<ApiReply> => {
-    if (!API_URL) throw new Error("Configure EXPO_PUBLIC_API_URL no arquivo mobile/.env.");
-    if (!session?.access_token) throw new Error("Faça login novamente para continuar.");
-    const response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-        ...(options.headers || {}),
-      },
-    });
-    const data = await response.json() as ApiReply;
-    if (!response.ok || data.success === false) throw new Error(data.message || "Não foi possível concluir a operação.");
-    return data;
-  }, [session?.access_token]);
-
-  const loadPlans = useCallback(async () => {
-    setError("");
+  const loadAccount = useCallback(async () => {
     try {
-      const result = await request("/plans");
-      setPlans(result.plans || []);
-      if (!planId && result.plans?.length) setPlanId(result.plans[0].id);
-    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar os planos."); }
-  }, [planId, request]);
+      const [subs, pays] = await Promise.all([mySubscriptions(), myPayments()]);
+      setSubscriptions(subs);
+      setPayments(pays);
+      setHistoryError("");
+    } catch (err) {
+      setHistoryError(friendlyError(err, "Não foi possível carregar suas assinaturas."));
+    }
+  }, []);
 
-  useEffect(() => { if (session?.access_token) void loadPlans(); }, [session?.access_token]);
-
-  const checkStatus = useCallback(async (paymentId: string, quiet = false) => {
+  const load = useCallback(async () => {
     try {
-      const result = await request(`/payments/${encodeURIComponent(paymentId)}`);
-      setPayment(result.payment || null);
-      setPurchase(result.purchase || null);
-      if (result.purchase?.payment_status !== "pending") {
-        setMessage(result.purchase?.payment_status === "approved" ? "Pagamento confirmado. Sua assinatura está ativa." : `Situação do pagamento: ${result.purchase?.payment_status || "indisponível"}.`);
-      } else if (!quiet) setMessage("Pagamento ainda pendente. Continuaremos consultando o provedor.");
-    } catch (e) { if (!quiet) setError(e instanceof Error ? e.message : "Não foi possível consultar o pagamento."); }
-  }, [request]);
+      setPlans(await listPlans());
+      setLoadError("");
+    } catch (err) {
+      setPlans([]);
+      setLoadError(friendlyError(err, "Não foi possível carregar os planos."));
+    }
+    await loadAccount();
+  }, [loadAccount]);
+
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const check = useCallback(async (paymentId: string, quiet: boolean) => {
+    if (!quiet) setChecking(true);
+    try {
+      const status = await paymentStatus(paymentId);
+      if (status.purchase.payment_status !== "pending") {
+        pendingId.current = null;
+        setResult(status.purchase);
+        setStep("result");
+        await loadAccount();
+      } else if (!quiet) {
+        setStepError("O provedor ainda não confirmou o pagamento. A tela continuará verificando.");
+      }
+    } catch (err) {
+      if (!quiet) setStepError(friendlyError(err, "Não foi possível consultar o pagamento."));
+    } finally {
+      if (!quiet) setChecking(false);
+    }
+  }, [loadAccount]);
+
+  // Pix: confere a cada 5 s. Cartão: confere quando o app volta do navegador.
+  useEffect(() => {
+    if (!plan || (step !== "pix" && step !== "card") || !payment?.payment_id) return;
+    const timer = setInterval(() => { void check(payment.payment_id, true); }, 5000);
+    return () => clearInterval(timer);
+  }, [plan, step, payment?.payment_id, check]);
 
   useEffect(() => {
-    if (!payment?.payment_id || payment.status !== "pending") return;
-    const timer = setInterval(() => { void checkStatus(payment.payment_id, true); }, 5000);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && pendingId.current) void check(pendingId.current, true);
+    });
+    return () => subscription.remove();
+  }, [check]);
+
+  useEffect(() => {
+    if (step !== "pix") return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [payment?.payment_id, payment?.status, checkStatus]);
+  }, [step]);
 
-  const startPayment = async () => {
-    if (!selectedPlan) { setError("Nenhum plano está disponível."); return; }
-    setBusy(true); setError(""); setMessage(""); setPayment(null); setPurchase(null);
+  function openCheckout(target: Plan) {
+    setPlan(target);
+    setMethod("pix");
+    setPayment(null);
+    setResult(null);
+    setStepError("");
+    setCopied(false);
+    setStep(target.price === 0 ? "free" : "method");
+  }
+
+  function closeCheckout() {
+    if (step === "processing") return;
+    setPlan(null);
+    load();
+  }
+
+  async function start(selected: Method) {
+    if (!plan) return;
+    setStepError("");
+    setStep("processing");
     try {
-      const paymentMethod = Number(selectedPlan.price) === 0 ? "free" : method;
-      const result = await request("/plans/purchase", {
-        method: "POST",
-        body: JSON.stringify({ plan_id: selectedPlan.id, payment_method: paymentMethod }),
-      });
-      setPayment(result.payment || null); setPurchase(result.purchase || null);
-      if (paymentMethod === "free") {
-        setMessage("Plano gratuito ativado.");
-      } else if (method === "pix") {
-        setMessage("Abra o aplicativo do seu banco, escaneie o QR Code ou copie o código Pix. A assinatura só será liberada após confirmação.");
-      } else if (result.payment?.checkout_url) {
-        setMessage("O checkout seguro do Mercado Pago será aberto fora do app, configurado para o cartão escolhido. Algumas opções de saldo da carteira podem continuar disponíveis por regra do provedor. Depois do pagamento, volte para esta tela e toque em Atualizar situação.");
-        await Linking.openURL(result.payment.checkout_url);
-      } else {
-        setError("O Mercado Pago não retornou o endereço do checkout.");
+      const response = await purchase(plan.id, selected);
+      setPayment(response.payment);
+      if (selected === "free") {
+        setResult(response.purchase);
+        setStep("result");
+        await loadAccount();
+        return;
       }
-    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível iniciar o pagamento."); }
-    finally { setBusy(false); }
-  };
+      pendingId.current = response.payment.payment_id;
+      if (selected === "pix") {
+        setCopied(false);
+        setNow(Date.now());
+        setStep("pix");
+        return;
+      }
+      if (!response.payment.checkout_url) throw new Error("O Mercado Pago não retornou o endereço do checkout.");
+      setStep("card");
+      await Linking.openURL(response.payment.checkout_url);
+    } catch (err) {
+      setStep(selected === "free" ? "free" : selected === "pix" ? "method" : "card");
+      setStepError(friendlyError(err, selected === "free" ? "Não foi possível ativar o plano." : "Não foi possível iniciar o pagamento."));
+    }
+  }
 
-  const paymentLabel = payment?.status === "approved" ? "Aprovado" : payment?.status === "pending" ? "Pendente" : payment?.status || "";
+  function confirmCancel(item: Subscription) {
+    const pending = item.status === "pending";
+    Alert.alert(
+      "Cancelar assinatura?",
+      `${item.plan_name_snapshot} · ${money.format(Number(item.amount_snapshot))}\n\n${pending
+        ? "A assinatura pendente será cancelada. Se o pagamento for feito depois, a confirmação do provedor ainda poderá ser recebida."
+        : "A assinatura será encerrada agora e a vigência termina hoje. Não há reembolso do pagamento já feito. Suas aulas continuam liberadas."}`,
+      [
+        { text: "Manter assinatura", style: "cancel" },
+        {
+          text: "Cancelar assinatura", style: "destructive", onPress: async () => {
+            try {
+              await cancelSubscription(item.id);
+              Alert.alert("Assinatura cancelada.");
+              await loadAccount();
+            } catch (err) {
+              Alert.alert("Ops", friendlyError(err, "Não foi possível cancelar a assinatura."));
+            }
+          },
+        },
+      ],
+    );
+  }
 
-  if (authLoading) return <View style={styles.center}><ActivityIndicator color={colors.violet700} /></View>;
+  const hasActive = (planId: string) => subscriptions.some((item) => item.plan_id === planId && item.status === "active");
+  const deadline = payment?.expires_at ? new Date(payment.expires_at).getTime() : 0;
+  const pixExpired = Boolean(deadline) && now >= deadline;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Planos e pagamentos</Text>
-      <Text style={styles.subtitle}>Escolha um plano e pague manualmente. A renovação não é automática.</Text>
-
-      {plans.map((plan) => (
-        <Pressable key={plan.id} onPress={() => setPlanId(plan.id)} style={[styles.plan, plan.id === selectedPlan?.id && styles.planSelected]}>
-          <Text style={styles.planName}>{plan.name}</Text>
-          <Text style={styles.price}>{money.format(Number(plan.price))} / {plan.billing_period === "monthly" ? "mês" : plan.billing_period}</Text>
-          <Text style={styles.detail}>Vigência: {plan.duration_days} dias</Text>
-        </Pressable>
-      ))}
-      {!plans.length && !error ? <ActivityIndicator color={colors.violet700} /> : null}
-
-      <Text style={styles.sectionTitle}>Forma de pagamento</Text>
-      {(Number(selectedPlan?.price || 0) > 0 ? [
-        ["pix", "Pix — Banco do Brasil"],
-        ["credit_card", "Cartão de crédito — Mercado Pago"],
-        ["debit_card", "Cartão de débito — Mercado Pago"],
-      ] as [Method, string][] : []).map(([value, label]) => (
-        <Pressable key={value} onPress={() => setMethod(value)} style={styles.option} accessibilityRole="radio" accessibilityState={{ selected: method === value }}>
-          <View style={[styles.radio, method === value && styles.radioOn]} />
-          <Text style={styles.optionText}>{label}</Text>
-        </Pressable>
-      ))}
-
-      <Pressable disabled={busy || !selectedPlan} onPress={() => void startPayment()} style={[styles.button, (busy || !selectedPlan) && styles.disabled]}>
-        {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>{selectedPlan ? `Continuar · ${money.format(Number(selectedPlan.price))}` : "Nenhum plano disponível"}</Text>}
-      </Pressable>
-
-      {payment?.pix_copia_e_cola ? (
-        <View style={styles.paymentBox}>
-          <Text style={styles.sectionTitle}>Pague com Pix</Text>
-          {payment.qr_code_base64 ? <Image source={{ uri: `data:image/png;base64,${payment.qr_code_base64}` }} style={styles.qr} resizeMode="contain" /> : null}
-          <Text style={styles.hint}>Código Pix copia e cola (toque e segure para copiar):</Text>
-          <Text selectable style={styles.code}>{payment.pix_copia_e_cola}</Text>
-          {payment.expires_at ? <Text style={styles.hint}>Expira em {new Date(payment.expires_at).toLocaleString("pt-BR")}</Text> : null}
-          <Pressable onPress={() => void checkStatus(payment.payment_id)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Já paguei — atualizar situação</Text></Pressable>
+    <>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.violet500}
+          onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+      >
+        <View style={{ gap: 4 }}>
+          <Text style={styles.title}>Escolha o plano ideal para você</Text>
+          <Text style={styles.subtitle}>A renovação é manual: não há cobrança automática. As aulas continuam liberadas com ou sem assinatura.</Text>
         </View>
-      ) : null}
 
-      {payment?.checkout_url ? (
-        <View style={styles.paymentBox}>
-          <Text style={styles.hint}>Checkout Mercado Pago. Se você voltou do navegador, toque abaixo para conferir a confirmação.</Text>
-          <Pressable onPress={() => void checkStatus(payment.payment_id)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Atualizar situação</Text></Pressable>
-          <Pressable onPress={() => void Linking.openURL(payment.checkout_url!)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Abrir checkout novamente</Text></Pressable>
-        </View>
-      ) : null}
+        <Text style={styles.section}>Planos disponíveis</Text>
+        {plans === null ? <ActivityIndicator color={colors.violet700} /> : null}
+        {loadError ? <Notice kind="error">{loadError}</Notice> : null}
+        {plans && !plans.length && !loadError ? <Text style={styles.empty}>Nenhum plano disponível no momento. Volte em breve!</Text> : null}
+        {plans?.map((item) => {
+          const active = hasActive(item.id);
+          return (
+            <View key={item.id} style={[styles.plan, item.is_featured && styles.planFeatured]}>
+              {item.is_featured ? <Text style={styles.ribbon}>Destaque</Text> : null}
+              <Text style={styles.planName}>{item.name}</Text>
+              {item.description ? <Text style={styles.text}>{item.description}</Text> : null}
+              <Text style={styles.price}>{priceLabel(item)}</Text>
+              <Text style={styles.meta}>Vigência de {item.duration_days} {item.duration_days === 1 ? "dia" : "dias"}</Text>
+              {item.features.map((feature) => <Text key={feature} style={styles.feature}>✓ {feature}</Text>)}
+              {active ? <Text style={styles.current}>Você já tem este plano ativo</Text> : null}
+              <Button title={active ? "Renovar" : "Contratar"} onPress={() => openCheckout(item)} />
+            </View>
+          );
+        })}
 
-      {paymentLabel ? <Text style={styles.status}>Status: {paymentLabel}{purchase?.plan_name ? ` · ${purchase.plan_name}` : ""}</Text> : null}
-      {message ? <Text style={styles.message}>{message}</Text> : null}
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-    </ScrollView>
+        <Text style={styles.section}>Minhas assinaturas</Text>
+        {historyError ? <Notice kind="error">{historyError}</Notice> : null}
+        {!historyError && !subscriptions.length ? <Text style={styles.empty}>Você ainda não contratou nenhum plano.</Text> : null}
+        {subscriptions.map((item) => (
+          <Card key={item.id}>
+            <View style={styles.row}>
+              <Text style={styles.rowTitle}>{item.plan_name_snapshot}</Text>
+              <Text style={styles.amount}>{money.format(Number(item.amount_snapshot))}</Text>
+            </View>
+            <Text style={styles.meta}>
+              {PERIOD_LABEL[item.billing_period_snapshot] || item.billing_period_snapshot} · {item.start_date && item.end_date
+                ? `${formatDay(item.start_date)} até ${formatDay(item.end_date)}` : "Sem vigência"}
+            </Text>
+            <View style={styles.row}>
+              <StatusPill label={SUBSCRIPTION_STATUS[item.status] || item.status} tone={statusTone(item.status)} />
+              {(item.status === "active" || item.status === "pending") && (
+                <Pressable onPress={() => confirmCancel(item)} accessibilityRole="button" hitSlop={6}>
+                  <Text style={styles.danger}>Cancelar assinatura</Text>
+                </Pressable>
+              )}
+            </View>
+          </Card>
+        ))}
+
+        <Text style={styles.section}>Histórico de pagamentos</Text>
+        {!historyError && !payments.length ? <Text style={styles.empty}>Nenhum pagamento ainda.</Text> : null}
+        {payments.map((item) => (
+          <Card key={item.id}>
+            <View style={styles.row}>
+              <Text style={styles.rowTitle}>{item.plan_name}</Text>
+              <Text style={styles.amount}>{money.format(Number(item.amount))}</Text>
+            </View>
+            <Text style={styles.meta}>{METHOD_LABEL[item.payment_method] || item.payment_method} · {formatMoment(item.created_at)}</Text>
+            <StatusPill label={PAYMENT_STATUS[item.status] || item.status} tone={statusTone(item.status)} />
+          </Card>
+        ))}
+      </ScrollView>
+
+      <Modal visible={Boolean(plan)} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeCheckout}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.lavender050 }}>
+          {plan && (
+            <ScrollView contentContainerStyle={styles.sheet}>
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.title}>{plan.name}</Text>
+                  <Text style={styles.meta}>
+                    {plan.price === 0 ? `Plano gratuito · vigência de ${plan.duration_days} dias` : `${priceLabel(plan)} · vigência de ${plan.duration_days} dias`}
+                  </Text>
+                </View>
+                {step !== "processing" && (
+                  <Pressable onPress={closeCheckout} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={10}>
+                    <Text style={styles.close}>✕</Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {step === "free" && (
+                <Card>
+                  <Text style={styles.text}>Este plano é gratuito: não é preciso informar forma de pagamento.</Text>
+                  {stepError ? <Notice kind="error">{stepError}</Notice> : null}
+                  <Button title="Ativar plano gratuito" onPress={() => start("free")} />
+                </Card>
+              )}
+
+              {step === "method" && (
+                <Card>
+                  <Text style={styles.rowTitle}>Forma de pagamento</Text>
+                  {([["pix", "Pix — Banco do Brasil"], ["credit_card", "Cartão de crédito — Mercado Pago"], ["debit_card", "Cartão de débito — Mercado Pago"]] as [Method, string][])
+                    .map(([value, label]) => (
+                      <Pressable key={value} onPress={() => setMethod(value)} style={styles.option}
+                        accessibilityRole="radio" accessibilityState={{ selected: method === value }}>
+                        <View style={[styles.radio, method === value && styles.radioOn]} />
+                        <Text style={styles.optionText}>{label}</Text>
+                      </Pressable>
+                    ))}
+                  {method !== "pix" && method !== "free" ? <Text style={styles.meta}>{CARD_TEXT[method]}</Text> : null}
+                  {stepError ? <Notice kind="error">{stepError}</Notice> : null}
+                  <Button
+                    title={method === "pix" ? "Gerar Pix" : method === "credit_card" ? "Continuar para crédito" : "Continuar para débito"}
+                    onPress={() => start(method)}
+                  />
+                </Card>
+              )}
+
+              {step === "processing" && (
+                <Card style={{ alignItems: "center" }}>
+                  <ActivityIndicator size="large" color={colors.violet500} />
+                  <Text style={styles.text}>Processando pagamento…</Text>
+                </Card>
+              )}
+
+              {step === "pix" && payment && (
+                <Card>
+                  <Text style={styles.rowTitle}>Pague com Pix · {money.format(plan.price)}</Text>
+                  {payment.qr_code_base64 && /^[A-Za-z0-9+/=]+$/.test(payment.qr_code_base64) ? (
+                    <Image source={{ uri: `data:image/png;base64,${payment.qr_code_base64}` }} style={styles.qr} resizeMode="contain"
+                      accessibilityLabel="QR Code Pix para pagar" />
+                  ) : null}
+                  {payment.pix_copia_e_cola ? (
+                    <>
+                      <Text style={styles.meta}>Código Pix copia e cola:</Text>
+                      <Text selectable style={styles.code}>{payment.pix_copia_e_cola}</Text>
+                      <Button title={copied ? "Copiado!" : "Copiar código Pix"} variant="secondary" onPress={async () => {
+                        await Clipboard.setStringAsync(payment.pix_copia_e_cola || "");
+                        setCopied(true);
+                      }} />
+                      <Text style={[styles.meta, pixExpired && { color: colors.danger }]}>
+                        {deadline ? countdown(deadline, now) : "Pague pelo app do seu banco."}
+                      </Text>
+                    </>
+                  ) : <Text style={styles.meta}>Aguardando a resposta do Banco do Brasil…</Text>}
+                  {stepError ? <Notice kind="info">{stepError}</Notice> : null}
+                  {pixExpired ? (
+                    <>
+                      <Notice kind="error">Este código expirou. Gere um novo para continuar.</Notice>
+                      <Button title="Gerar novo código" onPress={() => start("pix")} />
+                    </>
+                  ) : (
+                    <Button title="Já fiz o pagamento" loading={checking} onPress={() => check(payment.payment_id, false)} />
+                  )}
+                  <Button title="Voltar" variant="secondary" onPress={() => { pendingId.current = null; setStep("method"); }} />
+                </Card>
+              )}
+
+              {step === "card" && (
+                <Card>
+                  <Text style={styles.text}>
+                    O checkout seguro do Mercado Pago abre fora do app. Depois de pagar, volte para cá: a situação é conferida automaticamente.
+                  </Text>
+                  {stepError ? <Notice kind={payment ? "info" : "error"}>{stepError}</Notice> : null}
+                  {payment?.payment_id ? (
+                    <Button title="Atualizar situação" loading={checking} onPress={() => check(payment.payment_id, false)} />
+                  ) : null}
+                  {payment?.checkout_url ? (
+                    <Button title="Abrir checkout novamente" variant="secondary" onPress={() => Linking.openURL(payment.checkout_url!)} />
+                  ) : (
+                    <Button title="Tentar de novo" variant="secondary" onPress={() => start(method)} />
+                  )}
+                </Card>
+              )}
+
+              {step === "result" && result && (
+                <Card>
+                  <Text style={[styles.resultIcon, { color: result.payment_status === "approved" ? colors.success : result.payment_status === "pending" ? "#9a6b00" : colors.danger }]}>
+                    {result.payment_status === "approved" ? "✓" : result.payment_status === "pending" ? "…" : "×"}
+                  </Text>
+                  <Text style={[styles.title, { textAlign: "center" }]}>{RESULT_TITLE[result.payment_status] || "Situação do pagamento"}</Text>
+                  {([
+                    ["Plano", result.plan_name],
+                    ["Valor", money.format(Number(result.amount))],
+                    ["Forma de pagamento", METHOD_LABEL[result.payment_method || method] || result.payment_method || method],
+                    ["Situação da assinatura", SUBSCRIPTION_STATUS[result.subscription_status] || result.subscription_status],
+                    ...(result.start_date && result.end_date ? [["Vigência", `${formatDay(result.start_date)} até ${formatDay(result.end_date)}`]] : []),
+                  ] as [string, string][]).map(([label, value]) => (
+                    <View key={label} style={styles.row}>
+                      <Text style={styles.meta}>{label}</Text>
+                      <Text style={styles.resultValue}>{value}</Text>
+                    </View>
+                  ))}
+                  {RESULT_NOTE[result.payment_status] ? <Text style={styles.meta}>{RESULT_NOTE[result.payment_status]}</Text> : null}
+                  <Button title="Concluir" onPress={closeCheckout} />
+                  {result.payment_status !== "approved" ? (
+                    <Button title="Tentar novamente" variant="secondary" onPress={() => openCheckout(plan)} />
+                  ) : null}
+                </Card>
+              )}
+            </ScrollView>
+          )}
+        </SafeAreaView>
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 18, gap: 12, paddingBottom: 40 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  title: { color: colors.violet900, fontSize: 24, fontWeight: "800" },
-  subtitle: { color: colors.inkSoft, lineHeight: 20, marginBottom: 6 },
-  plan: { backgroundColor: colors.white, borderColor: colors.lavender100, borderWidth: 1, borderRadius: radius.md, padding: 16, gap: 5 },
-  planSelected: { borderColor: colors.violet500, borderWidth: 2 },
-  planName: { color: colors.violet900, fontWeight: "800", fontSize: 17 },
-  price: { color: colors.ink, fontSize: 16, fontWeight: "700" },
-  detail: { color: colors.inkSoft, fontSize: 13 },
-  sectionTitle: { color: colors.violet900, fontSize: 16, fontWeight: "800", marginTop: 10 },
-  option: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.white, borderRadius: radius.sm, padding: 14 },
+  container: { padding: 16, gap: 12, paddingBottom: 40 },
+  sheet: { padding: 18, gap: 16, paddingBottom: 40 },
+  title: { color: colors.violet900, fontSize: 20, fontWeight: "800" },
+  subtitle: { color: colors.inkSoft, lineHeight: 20 },
+  section: { color: colors.ink, fontSize: 17, fontWeight: "800", marginTop: 10 },
+  empty: { color: colors.inkSoft },
+  text: { color: colors.ink, fontSize: 15, lineHeight: 21 },
+  meta: { color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
+  plan: { backgroundColor: colors.white, borderColor: colors.lavender100, borderWidth: 1, borderRadius: radius.md, padding: 16, gap: 8 },
+  planFeatured: { borderColor: colors.violet500, borderWidth: 2 },
+  ribbon: {
+    alignSelf: "flex-start", backgroundColor: colors.yellow400, color: colors.violet900, fontWeight: "800", fontSize: 11,
+    paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: "hidden",
+  },
+  planName: { color: colors.violet900, fontWeight: "800", fontSize: 18 },
+  price: { color: colors.ink, fontSize: 20, fontWeight: "800" },
+  feature: { color: colors.ink, fontSize: 14 },
+  current: { color: colors.success, fontWeight: "700" },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  rowTitle: { color: colors.ink, fontWeight: "800", fontSize: 15, flexShrink: 1 },
+  amount: { color: colors.violet900, fontWeight: "800" },
+  danger: { color: colors.danger, fontWeight: "700" },
+  close: { fontSize: 22, color: colors.inkSoft, paddingHorizontal: 4 },
+  option: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.lavender050, borderRadius: radius.sm, padding: 14 },
   radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 2, borderColor: colors.inkSoft },
   radioOn: { borderColor: colors.violet700, backgroundColor: colors.violet500 },
   optionText: { color: colors.ink, fontWeight: "600", flex: 1 },
-  button: { backgroundColor: colors.violet700, borderRadius: radius.sm, padding: 15, alignItems: "center", marginTop: 8 },
-  buttonText: { color: colors.white, fontWeight: "800" },
-  disabled: { opacity: 0.55 },
-  paymentBox: { backgroundColor: colors.white, borderRadius: radius.md, padding: 16, gap: 10, marginTop: 10 },
   qr: { width: 220, height: 220, alignSelf: "center" },
-  hint: { color: colors.inkSoft, lineHeight: 19 },
   code: { color: colors.ink, backgroundColor: colors.lavender050, padding: 12, borderRadius: radius.sm, fontSize: 12 },
-  secondaryButton: { borderColor: colors.violet500, borderWidth: 1, borderRadius: radius.sm, padding: 12, alignItems: "center" },
-  secondaryText: { color: colors.violet700, fontWeight: "700" },
-  status: { color: colors.ink, fontWeight: "700", marginTop: 8 },
-  message: { color: colors.inkSoft, lineHeight: 20 },
-  error: { color: colors.danger, lineHeight: 20 },
+  resultIcon: { fontSize: 40, fontWeight: "800", textAlign: "center" },
+  resultValue: { color: colors.ink, fontWeight: "700", flexShrink: 1, textAlign: "right" },
 });

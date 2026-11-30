@@ -9,7 +9,7 @@
     const optionsContainer = document.getElementById("instrumentOptions");
     const submitButton = document.getElementById("registerSubmit");
     const FIELD_ERRORS = {
-        name: "nameError", email: "emailError", password: "passwordError", instrument: "instrumentError",
+        name: "nameError", email: "emailError", password: "passwordError", instrument: "instrumentError", terms: "termsError",
     };
     function error(id, message) {
         const element = document.getElementById(id);
@@ -47,10 +47,11 @@
         panel === null || panel === void 0 ? void 0 : panel.removeAttribute("hidden");
     }
     form === null || form === void 0 ? void 0 : form.addEventListener("submit", async (event) => {
+        var _a, _b;
         event.preventDefault();
         if (!nameInput || !emailInput || !passwordInput || !confirmInput || !submitButton)
             return;
-        ["nameError", "emailError", "passwordError", "confirmPasswordError", "instrumentError"].forEach((id) => error(id, ""));
+        ["nameError", "emailError", "passwordError", "confirmPasswordError", "instrumentError", "termsError"].forEach((id) => error(id, ""));
         const name = nameInput.value.trim();
         const email = emailInput.value.trim();
         const instrumentSlug = selectedInstrument();
@@ -63,8 +64,9 @@
             error("emailError", "Digite um e-mail válido.");
             valid = false;
         }
-        if (passwordInput.value.length < 6) {
-            error("passwordError", "A senha deve ter pelo menos 6 caracteres.");
+        const passwordProblem = AppSession.passwordProblem(passwordInput.value);
+        if (passwordProblem) {
+            error("passwordError", passwordProblem);
             valid = false;
         }
         else if (passwordInput.value !== confirmInput.value) {
@@ -73,6 +75,12 @@
         }
         if (!instrumentSlug) {
             error("instrumentError", "Escolha um instrumento.");
+            valid = false;
+        }
+        const acceptedTerms = Boolean((_a = document.getElementById("acceptTerms")) === null || _a === void 0 ? void 0 : _a.checked);
+        const acceptedAge = Boolean((_b = document.getElementById("acceptAge")) === null || _b === void 0 ? void 0 : _b.checked);
+        if (!acceptedTerms || !acceptedAge) {
+            error("termsError", "Para criar a conta, marque as duas confirmações acima.");
             valid = false;
         }
         if (!valid)
@@ -85,6 +93,7 @@
                 auth: false,
                 json: {
                     name, email, password: passwordInput.value, instrument_slug: instrumentSlug,
+                    accepted_terms: acceptedTerms && acceptedAge, source: "web",
                     redirect_to: `${AppSession.API_URL}/login.html`,
                 },
             });

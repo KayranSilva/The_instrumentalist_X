@@ -22,10 +22,12 @@
   const nameOf = (id) => state.profiles.find(p => p.id === id)?.display_name || (id === state.user_id ? user.name : "Membro da comunidade");
   const profileOf = (id) => state.profiles.find(p => p.id === id) || {};
   const profileLink = (id) => `profile.html?id=${encodeURIComponent(id)}`;
+  // Só links http(s): bloqueia "javascript:" e afins mesmo se alguém gravar direto no banco.
+  const safeUrl = (url) => (/^https?:\/\//i.test(url || "") ? url : "#");
   function toast(message, kind = "success") { const el = $("toast"); el.textContent = message; el.className = `toast ${kind}`; el.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => el.hidden = true, 3500); }
   async function api(path, options = {}) { return AppSession.api(path, options); }
   function date(value) { try { return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); } catch { return "Agora"; } }
-  function avatar(id) { const p = profileOf(id); return `<span class="avatar">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : initials(nameOf(id))}</span>`; }
+  function avatar(id) { const p = profileOf(id); return `<span class="avatar">${p.avatar_url ? `<img src="${esc(safeUrl(p.avatar_url))}" alt="" referrerpolicy="no-referrer">` : initials(nameOf(id))}</span>`; }
   async function load() { try { state = { ...state, ...await api("/community") }; render(); } catch (e) { toast(e.message || "Não foi possível carregar a comunidade.", "error"); $("feed").innerHTML = `<div class="empty">Não foi possível carregar as publicações.<br>Confira se a migração da Comunidade foi aplicada no Supabase.</div>`; } }
   function render() { renderFeed(); renderPeople(); renderGroups(); renderAnnouncements(); $("announcementForm").hidden = !["teacher", "admin"].includes(user.role); }
   function renderFeed() {
@@ -74,7 +76,7 @@
             post.music_url
               ? `
                 <a class="music-link"
-                  href="${esc(post.music_url)}"
+                  href="${esc(safeUrl(post.music_url))}"
                   target="_blank"
                   rel="noopener noreferrer">
                   <span class="play">▶</span>
